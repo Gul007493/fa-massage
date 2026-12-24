@@ -102,7 +102,7 @@ button{background:none;border:0;cursor:pointer;text-align:inherit}
 .top__in{left:0;right:0;padding:0 4.5vw;color:var(--paper);pointer-events:none}
 .top__in a{pointer-events:auto}
 /* над буквами меню само меняет цвет: тёмное на светлом, светлое на тёмном */
-.top__in.blend{mix-blend-mode:difference;color:var(--dawn)}
+.top__in .lt{color:var(--ink)}
 .top__in::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--night);box-shadow:0 1px 0 rgb(243 233 216 / .12)}
 
 .top__in::before{transition:opacity .35s}
@@ -142,9 +142,7 @@ button{background:none;border:0;cursor:pointer;text-align:inherit}
 .c h1 span{display:block}
 .c p{max-width:430px;font-size:19px;color:rgb(243 233 216 / .8);margin-bottom:28px}
 .c__b{display:flex;flex-wrap:wrap;gap:10px}
-.k{position:absolute;left:0;top:0;width:200%;height:200%;background:var(--dawn);mix-blend-mode:screen;transform-origin:0 0;transform:scale(.5);will-change:transform, opacity;pointer-events:none}
-.k div{position:absolute;left:0;right:0;top:calc(22 * var(--u));text-align:center;font:400 min(82vw, 148 * var(--u))/.95 'Yeseva One', Georgia, serif;color:#000;white-space:nowrap}
-.k i{font-style:normal}
+.k{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .t{position:absolute;left:4.5vw;right:4.5vw;bottom:40px;display:flex;justify-content:space-between;align-items:flex-end;color:var(--ink);pointer-events:none}
 .t b{font:400 40px/1.1 'Yeseva One', Georgia, serif;max-width:430px}
 .t span{text-align:right;max-width:420px}
@@ -152,7 +150,6 @@ button{background:none;border:0;cursor:pointer;text-align:inherit}
   .ph{width:100%;height:66%;-webkit-mask:linear-gradient(0deg, #0000, #000 42%);mask:linear-gradient(0deg, #0000, #000 42%)}
   .ph video,.ph img{object-position:30% 92%}
   .c{left:20px;right:20px;width:auto;bottom:30px}.c h1{font-size:min(47px, 8 * var(--u));margin-bottom:14px}.c p{font-size:17px;margin-bottom:20px}.c .btn{padding:0 22px;min-height:52px}
-  .k div{top:calc(30 * var(--u));font-size:98vw}
   .in{left:-4vw;width:62vw;height:calc(66 * var(--u))}.in img{object-position:50% 30%}
   .t{left:20px;right:20px;bottom:30px;display:block}.t b{font-size:33px;display:block;margin-bottom:14px}.t span{display:block;text-align:left}
 }
@@ -164,6 +161,7 @@ button{background:none;border:0;cursor:pointer;text-align:inherit}
   .c{width:auto;right:4.5vw;bottom:calc(6 * var(--u))}
 }
 @media (max-width:360px){.t b{font-size:29px}.c .btn{padding:0 18px}}
+@media (max-height:520px) and (min-width:701px){.t{bottom:16px}.t b{font-size:24px}.t span{font-size:14px;line-height:1.4}.c p{margin-bottom:14px;font-size:16px}.c h1{margin-bottom:12px}}
 .rm .hero{height:100vh;height:100svh}
 .rm .k,.rm .t,.rm .in{display:none}
 
@@ -508,7 +506,7 @@ html.lock{overflow:hidden}
       <div class="st__top"></div>
       <div class="st__out" id="hero-out"></div>
       <div class="c" id="hero-c"><h1 id="hero-h1"></h1><p id="hero-text"></p><div class="c__b" id="hero-actions"></div></div>
-      <div class="k" id="knock" aria-hidden="true"><div><i>F</i>/<i id="hero-a">A</i></div></div>
+      <canvas class="k" id="knock" aria-hidden="true"></canvas>
       <div class="t" id="hero-t"><b id="hero-street"></b><span id="hero-info"></span></div>
     </div>
   </section>
@@ -1055,37 +1053,62 @@ function renderHero() {
   $('#hero-info').append(H.text, h('br'), H.rate);
   $('#hero-actions').append(h('a', { class: 'btn btn--main', href: '#booking', text: 'Записаться' }), h('a', { class: 'btn btn--line', href: '#events', text: 'Программы' }));
 
-  const hero = $('#top'), st = $('#hero-st'), k = $('#knock'), t = $('#hero-t'), c = $('#hero-c'), A = $('#hero-a'), inn = $('#hero-in'), ph = $('#hero-ph'), video = $('#hero-ph video');
+  const hero = $('#top'), st = $('#hero-st'), k = $('#knock'), t = $('#hero-t'), c = $('#hero-c'), inn = $('#hero-in'), ph = $('#hero-ph'), video = $('#hero-ph video');
   const bar = $('#top-in'), end = $('#top-end'), out = $('#hero-out');
   const cl = (x, a, b) => Math.min(1, Math.max(0, (x - a) / (b - a)));
-  let px = 0, py = 0, mob = false, total = 1, drop = 28, vw = 0, last = -1;
-  /* слой с буквами нарисован в 2 раза крупнее и уменьшен до 0.5: при наезде края остаются чёткими */
-  function measure() {
-    mob = matchMedia('(max-width:700px), (max-aspect-ratio:4/5)').matches; vw = innerWidth; total = Math.max(1, hero.offsetHeight - st.offsetHeight); drop = $('#demo-note').offsetHeight;
-    k.style.transform = 'none';
-    const r = A.getBoundingClientRect(), s = k.getBoundingClientRect();
-    px = r.left - s.left + r.width * .72; py = r.top - s.top + r.height * .62; last = -1; frame();
+  let mob = false, total = 1, drop = 28, vw = 0, vh = 0, last = -1, geo = null, mask = null;
+  const g = k.getContext('2d'), DAWN = getComputedStyle(document.documentElement).getPropertyValue('--dawn');
+  /* меню по буквам: каждая темнеет над бумагой и светлеет над полумраком */
+  const chars = [...bar.querySelectorAll('a')].flatMap(l => { const t = l.textContent; if (!l.getAttribute('aria-label')) l.setAttribute('aria-label', t);
+    const s = [...t].map(ch => h('span', { 'aria-hidden': 'true', text: ch })); l.replaceChildren(...s); return s; }).map(el => ({ el, x: 0, y: 0, on: null }));
+  /* бумага с прорезью F/A: один холст размером с экран, сам наезд считается в числах */
+  function paint(c, s) {
+    c.fillStyle = DAWN; c.globalCompositeOperation = 'source-over'; c.fillRect(0, 0, vw, vh);
+    c.globalCompositeOperation = 'destination-out'; c.translate(geo.px, geo.py); c.scale(s, s); c.translate(-geo.px, -geo.py);
+    c.font = geo.font; c.textBaseline = 'alphabetic'; c.fillText('F/A', geo.x, geo.y);
   }
+  function measure() {
+    mob = matchMedia('(max-width:700px), (max-aspect-ratio:4/5)').matches; const phone = innerWidth <= 700;
+    vw = st.clientWidth; vh = st.clientHeight; total = Math.max(1, hero.offsetHeight - vh); drop = $('#demo-note').offsetHeight;
+    if (!RM) {
+      const d = Math.min(2, devicePixelRatio || 1); k.width = Math.round(vw * d); k.height = Math.round(vh * d);
+      const fs = phone ? innerWidth * .49 : Math.min(innerWidth * .41, vh * .74);
+      geo = { font: '400 ' + fs + 'px "Yeseva One", Georgia, serif' }; g.setTransform(1, 0, 0, 1, 0, 0); g.font = geo.font;
+      const m = g.measureText('F/A'), wa = g.measureText('A').width, up = m.fontBoundingBoxAscent, box = up + m.fontBoundingBoxDescent, top = vh * (phone ? .15 : .11) + (fs * .95 - box) / 2;
+      geo.x = (vw - m.width) / 2; geo.y = top + up; geo.px = geo.x + m.width - wa * .28; geo.py = top + box * .62;
+      const o = document.createElement('canvas'); o.width = Math.ceil(vw / 2); o.height = Math.ceil(vh / 2);
+      const c = o.getContext('2d', { willReadFrequently: true }); c.scale(.5, .5); paint(c, 1); mask = { w: o.width, h: o.height, d: c.getImageData(0, 0, o.width, o.height).data };
+      const now = parseFloat(bar.style.getPropertyValue('--drop')) || 0;
+      for (const ch of chars) { const r = ch.el.getBoundingClientRect(); ch.x = r.width ? r.left + r.width / 2 : -1; ch.y = r.top + r.height / 2 - now; ch.on = null; }
+    }
+    last = -1; frame();
+  }
+  const onPaper = (x, y, s) => { const i = Math.round(((x - geo.px) / s + geo.px) / 2), j = Math.round(((y - geo.py) / s + geo.py) / 2);
+    return i < 0 || j < 0 || i >= mask.w || j >= mask.h || mask.d[(j * mask.w + i) * 4 + 3] > 127; };
   function frame() {
-    const y = Math.max(0, scrollY), dy = Math.max(0, drop - y) + 'px';
-    bar.style.setProperty('--drop', dy); end.style.setProperty('--drop', dy);
+    const y = Math.max(0, scrollY), dy = Math.max(0, drop - y);
+    bar.style.setProperty('--drop', dy + 'px'); end.style.setProperty('--drop', dy + 'px');
     const over = y > total + 24; // ниже первого экрана у меню свой тёмный фон
-    out.style.opacity = cl(y, total, total + st.offsetHeight * .3);
+    out.style.opacity = cl(y, total, total + vh * .3);
     bar.classList.toggle('blend', !over && !RM);
     if (RM) return;
     const p = cl(y, 0, total); if (p === last) return; last = p;
-    const z = cl(p, 0, .75), S = .5 * Math.exp(z * z * 3.6);
-    k.style.transform = 'translate(' + px * (.5 - S) + 'px,' + py * (.5 - S) + 'px) scale(' + S + ')';
-    k.style.opacity = 1 - cl(p, .6, .78); k.style.visibility = p >= .78 ? 'hidden' : 'visible';
+    const z = cl(p, 0, .75), s = Math.exp(z * z * 3.6), gone = p >= .78;
+    if (!gone) { const d = k.width / vw; g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, vw, vh); paint(g, s); }
+    k.style.opacity = 1 - cl(p, .6, .78); k.style.visibility = gone ? 'hidden' : 'visible';
+    for (const ch of chars) if (ch.x >= 0) { const on = p < .69 && onPaper(ch.x, ch.y + dy, s); if (on !== ch.on) { ch.on = on; ch.el.classList.toggle('lt', on); } }
     t.style.opacity = 1 - cl(p, 0, .16); inn.style.opacity = 1 - cl(p, .18, .45); inn.style.visibility = p >= .45 ? 'hidden' : 'visible';
     ph.style.transform = mob ? 'translateX(' + (1 - cl(p, .1, .6)) * 37 + 'vw)' : '';
     c.style.opacity = cl(p, .72, .95); c.style.transform = 'translateY(' + (1 - cl(p, .72, .95)) * 40 + 'px)';
     c.style.visibility = p > .72 ? 'visible' : 'hidden';
   }
+  const redraw = () => { last = -1; frame(); }; // холст потерялся (сон, смена видеокарты, возврат на вкладку): рисуем заново
+  k.addEventListener('contextrestored', redraw); addEventListener('pageshow', redraw);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) redraw(); });
   addEventListener('scroll', frame, { passive: true });
-  addEventListener('resize', () => { if (innerWidth !== vw || innerWidth > 1079) measure(); }); // адресная строка телефона ничего не дёргает
+  addEventListener('resize', () => { if (st.clientWidth !== vw || innerWidth > 1079) measure(); }); // адресная строка телефона ничего не дёргает
   measure();
-  if (document.fonts) document.fonts.load('100px "Yeseva One"', 'F/A').then(measure, () => {});
+  if (document.fonts) { document.fonts.load('100px "Yeseva One"', 'F/A').then(measure, () => {}); document.fonts.ready.then(measure); }
   if (STILL || !video) { if (video) video.remove(); return; }
   let vis = true; const sync = () => { if (vis && !document.hidden) { const p = video.play(); if (p) p.catch(() => {}); } else video.pause(); };
   new IntersectionObserver(([e]) => { vis = e.isIntersecting; sync(); }).observe(st);
@@ -1465,7 +1488,7 @@ function renderFooter() {
 }
 
 /* ── запуск: форма первой, на неё ссылаются остальные блоки ── */
-[renderBooking, renderAbout, renderEvents, renderPrices, renderMain, renderWorks, renderReviews, renderGift, renderSalon, renderVisit, renderFooter, renderHero, renderChrome].forEach(fn => {
+[renderBooking, renderAbout, renderEvents, renderPrices, renderMain, renderWorks, renderReviews, renderGift, renderSalon, renderVisit, renderFooter, renderChrome, renderHero].forEach(fn => {
   try { fn(); } catch (e) { console.error(fn.name, e); }
 });
 </script>
