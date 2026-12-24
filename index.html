@@ -255,7 +255,7 @@ button{background:none;border:0;cursor:pointer;text-align:inherit}
 @media (min-width:1080px){
   .pr{grid-template-columns:minmax(0, 40vw) minmax(0, 1fr)}
   .pr__side{background:var(--night);color:var(--paper)}
-  .pr__photo{display:block;position:sticky;top:var(--bar-h);height:calc(100svh - var(--bar-h));max-height:860px;width:min(100%, 520px);margin-left:auto}
+  .pr__photo{display:block;position:sticky;top:var(--bar-h);height:calc(100svh - var(--bar-h));width:min(100%, 520px);margin-left:auto;-webkit-mask:linear-gradient(90deg, #0000, #000 38%);mask:linear-gradient(90deg, #0000, #000 38%)} /* справа и сверху кадр вплотную к бумаге, растворён только левый край */
   .pr__photo img{width:100%;height:100%;object-fit:cover}
   .pr__main{padding:var(--sec) var(--gut) var(--sec) clamp(40px, 4.6vw, 88px)}
 }
@@ -560,7 +560,7 @@ html.lock{overflow:hidden}
   </section>
 
   <section class="pr on-paper" id="prices" aria-labelledby="pr-h2">
-    <div class="pr__side"><figure class="pr__photo soft" id="pr-photo"></figure></div>
+    <div class="pr__side"><figure class="pr__photo" id="pr-photo"></figure></div>
     <div class="pr__main">
       <div class="pr__head"><h2 class="h2" id="pr-h2"></h2><p class="muted" id="pr-lead"></p></div>
       <div class="pr__tabs" role="tablist" id="pr-tabs" aria-labelledby="pr-h2"></div>
