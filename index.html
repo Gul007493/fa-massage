@@ -247,6 +247,8 @@ button{background:none;border:0;cursor:pointer;text-align:inherit}
 .ev__text{max-width:44ch;margin-bottom:18px}
 .ev__list{border-top:1px solid var(--line);margin-bottom:18px}
 .ev__list li{padding:9px 0;border-bottom:1px solid var(--line);font-size:16px}
+.ev__more{display:inline-block;padding:10px 0;margin:-8px 0 14px}
+.ev__more[hidden]{display:none}
 .ev__note{font-size:15px;color:var(--fg-2);margin-bottom:20px}
 .ev__note:empty{display:none}
 .ev__course{margin:4px 0 22px}
@@ -290,6 +292,7 @@ button{background:none;border:0;cursor:pointer;text-align:inherit}
 .tier[aria-pressed="true"]::after{content:"";position:absolute;left:0;right:0;bottom:7px;height:1.5px;background:var(--acc)}
 .pr__list{border-top:1px solid var(--fg)}
 .pr__row{width:100%;display:flex;align-items:flex-start;justify-content:space-between;gap:16px;min-height:52px;padding:12px 0;border-bottom:1px solid var(--line);font-size:17px;line-height:1.35;transition:padding .3s var(--ease),background .3s}
+.pr__row{scroll-margin-top:calc(var(--bar-h) + 20px)}
 .pr__row:hover{color:var(--acc)}
 .pr__row.on{padding-left:14px;padding-right:14px;background:var(--panel)}
 .pr__name{flex:1;min-width:0;display:grid;gap:3px}
@@ -305,6 +308,7 @@ button{background:none;border:0;cursor:pointer;text-align:inherit}
 .pr__parts.open{grid-template-rows:1fr;visibility:visible;transition:grid-template-rows .5s var(--ease)}
 .pr__parts > div{overflow:hidden;min-height:0;background:var(--panel)}
 .pr__parts ul{padding:8px 14px 18px 32px;list-style:disc;font-size:15px;line-height:1.5}
+.pr__parts ol{padding:8px 14px 18px 38px;list-style:decimal;font-size:15px;line-height:1.5}
 .pr__parts li::marker{color:var(--acc)}
 .pr__parts li + li{margin-top:3px}
 .pr__parts p{padding:0 14px 18px;font-size:14px;color:var(--fg-2)}
@@ -568,6 +572,7 @@ html.lock{overflow:hidden}
         <p class="ev__price"><b id="ev-price"></b><span id="ev-price-cap"></span></p>
         <p class="ev__text" id="ev-text"></p>
         <ul class="ev__list" id="ev-list"></ul>
+        <a class="link ev__more" id="ev-more" href="#prices" hidden></a>
         <div class="ev__course" id="ev-course" hidden></div>
         <p class="ev__note" id="ev-note"></p>
       </div>
@@ -789,7 +794,7 @@ const CONFIG = {
        one: [[длительность, цена], …]        один сеанс / для одной
        course: [[что, цена, за сеанс?], …]   курсом
        duo: цена на двоих
-       parts: состав; kk: true, если название казахское; tr: перевод из прайса */
+       parts: состав; num: true, если состав показать по номерам; kk: true, если название казахское; tr: перевод из прайса */
   pricesTitle: 'Услуги и\u00a0цены',
   pricesLead: 'Отметьте программу и нажмите «Записаться»: она сама подставится в\u00a0заявку.',
   modes: {
@@ -801,7 +806,7 @@ const CONFIG = {
       photo: { src: 'images/massage-rastyazhka.webp', pos: '50% 45%', alt: 'Растяжка в конце массажа' },
       courseNote: 'У общего оздоровительного и висцерального цена за один сеанс, курс от 5 сеансов.',
       items: [
-        { id: 'ms-back', name: 'Массаж спины и головы', sub: 'Седалищный нерв, поясничный и грудной отдел, шейно-воротниковая зона, голова, дельтовидные мышцы, вакуумные банки', one: [['45 мин', 6990]], course: [['5 дней', 32000], ['7 дней', 43000], ['10 дней', 60000]] },
+        { id: 'ms-back', name: 'Массаж спины и головы', sub: 'Седалищный нерв, поясничный и грудной отдел, шейно-воротниковая зона, голова, дельтовидные мышцы, бонусом банки или медовый массаж на выбор', one: [['45 мин', 6990]], course: [['5 дней', 32000], ['7 дней', 43000], ['10 дней', 60000]] },
         { id: 'ms-health', name: 'Общий оздоровительный массаж', sub: 'С ног до головы, с вакуумными банками', one: [['1 ч', 12000], ['1,5 ч', 14000]], course: [['1 ч', 10000, true], ['1,5 ч', 12000, true]], courseNote: 'от 5 сеансов' },
         { id: 'ms-classic', name: 'Общий классический массаж', sub: 'С ног до головы', one: [['1 ч', 10000], ['1,5 ч', 12000]] },
         { id: 'ms-face', name: 'Скульптурный массаж лица с проработкой спины', sub: 'Спина, шея, декольте, лицо, голова', one: [['1 ч', 12000]] },
@@ -826,26 +831,28 @@ const CONFIG = {
       photo: { src: 'images/spa-golovy-arka.webp', pos: '50% 50%', alt: 'Спа головы под водяной аркой' },
       note: 'Каждая программа заканчивается чайной церемонией: травяной чай и восточные сладости.',
       items: [
-        { id: 'sp-zhanym', name: 'Жаным сол', kk: true, one: [['2 ч', 21990]], parts: ['Распаривание в фитобочке', 'Пилинг тела рукавицей кесе', 'Кофейное скрабирование', 'Мытьё тела и головы', 'Общий оздоровительный массаж с ног до головы', 'Вакуумные банки на спину'] },
-        { id: 'sp-good', name: 'Моя хорошая', one: [['2,5 ч', 25000]], duo: 46000, parts: ['Оздоровительный или расслабляющий массаж', 'Стоун-терапия', 'Японский массаж лица и уходовая маска', 'Массаж зоны декольте', 'Массаж головы специальным инвентарём', 'Мытьё головы профессиональным шампунем и бальзамом', 'Паротерапия'] },
-        { id: 'sp-love', name: 'Люби себя', one: [['2,5 ч', 24990]], duo: 46000, parts: ['Распаривание в кедровой бочке', 'Пилинг рукавицей кесе', 'Пенный массаж', 'Мытьё тела и головы', 'Классический массаж с ног до головы', 'Японский массаж лица', 'Альгинатная маска'] },
+        { id: 'sp-zhanym', name: 'Жаным сол', kk: true, one: [['2 ч', 21990]], parts: ['Распаривание в фитобочке', 'Пилинг тела рукавицей кесе', 'Солевое или кофейное скрабирование', 'Мытьё тела и головы', 'Общий оздоровительно-точечный массаж с ног до головы', 'Бонусом банки или медовый массаж на выбор'] },
+        { id: 'sp-good', name: 'Моя хорошая', one: [['2,5 ч', 25000]], duo: 46000, parts: ['Оздоровительный или расслабляющий массаж всего тела', 'Стоун-терапия: массаж горячими камнями', 'Японский массаж лица с массажными шариками', 'Уходовая маска для лица', 'Массаж зоны декольте', 'Массаж головы специальным инвентарём', 'Мытьё головы профессиональным шампунем и бальзамом', 'Маска для волос', 'Паротерапия', 'Сушка волос'] },
+        { id: 'sp-love', name: 'Люби себя', one: [['2,5 ч', 24990]], duo: 46000, parts: ['Распаривание в кедровой бочке', 'Пилинг рукавицей кесе', 'Солевое или кофейное скрабирование', 'Пенный массаж', 'Мытьё тела и головы', 'Классический массаж с ног до головы', 'Японский массаж лица', 'Альгинатная маска'] },
         { id: 'sp-khan', name: 'Ханшайым', kk: true, one: [['3 ч', 35000]], duo: 66000, parts: ['Распаривание в фитобочке', 'Пилинг рукавицей кесе', 'Цитрусовое скрабирование тела', 'Пенный массаж', 'Мытьё головы и тела', 'Спа для головы: массаж, пилинг, мытьё профессиональным шампунем и бальзамом', 'Ультразвуковая чистка лица', 'Уходовая маска для лица', 'Массаж зоны декольте', 'Сушка волос с мастером'] },
-        { id: 'sp-dear', name: 'Для себя любимой', one: [['3 ч', 29990]], duo: 55000, parts: ['Распаривание в кедровой бочке', 'Оздоровительный ритуал для ног', 'Пилинг рукавицей кесе', 'Солевое или кофейное скрабирование', 'Пенный массаж', 'Мытьё тела и головы', 'Оздоровительный общий массаж', 'Скульптурный массаж лица', 'Бонусом бамбуковые банки и альгинатная маска'] },
-        { id: 'sp-head', name: 'Spa головы', one: [['1,5 ч', 11990]], parts: ['Массаж шейно-воротниковой зоны', 'Массаж зоны декольте и лица', 'Массаж головы специальным инвентарём', 'Пилинг кожи головы', 'Мытьё головы профессиональным шампунем', 'Паротерапия', 'Сушка волос с мастером'] }] }
+        { id: 'sp-dear', name: 'Для себя любимой', one: [['3 ч', 29990]], duo: 55000, parts: ['Распаривание в кедровой бочке', 'Оздоровительный ритуал для ног с целебными травами и морской солью', 'Пилинг рукавицей кесе', 'Солевое или кофейное скрабирование', 'Пенный массаж', 'Мытьё тела и головы', 'Оздоровительный общий массаж', 'Скульптурный массаж лица с глубокой проработкой мышц', 'Бонусом бамбуковые банки и альгинатная маска'] },
+        { id: 'sp-head', name: 'Spa головы', sub: '10 видов релакса для лица и головы', num: true, one: [['1,5 ч', 11990]], parts: ['Массаж зоны декольте', 'Массаж лица', 'Массаж шейно-воротниковой зоны', 'Сухой массаж головы', 'Пенный массаж головы', 'Профессиональный пилинг кожи головы', 'Мытьё головы', 'Маска для волос', 'Паротерапия', 'Сушка волос с мастером'] }] }
   ],
 
-  /* Чего хочется. item + mode берут цену и состав из прайса */
+  /* Чего хочется. item + mode берут цену и состав из прайса.
+     short: сколько пунктов состава показать, дальше ссылка на эту программу в прайсе */
   eventsTitle: 'Чего хочется сегодня',
+  eventsMore: 'Что ещё входит',
   eventsLead: 'Выберите настроение, а\u00a0мы подскажем программу.',
   events: [
     { id: 'back', label: 'Спина устала', item: 'ms-back', mode: 'one', button: 'Записаться на массаж спины',
       text: 'Для тех, кто весь день за компьютером или за рулём.',
-      parts: ['Седалищный нерв, поясничный и грудной отдел', 'Шейно-воротниковая зона и голова', 'Дельтовидные мышцы', 'Вакуумные банки'], showCourse: true,
+      parts: ['Седалищный нерв, поясничный и грудной отдел', 'Шейно-воротниковая зона и голова', 'Дельтовидные мышцы', 'Бонусом банки или медовый массаж на выбор'], showCourse: true,
       photo: { src: 'images/massage-lokot.webp', pos: '50% 38%', alt: 'Мастер разминает спину предплечьем' } },
     { id: 'breathe', label: 'Просто выдохнуть', item: 'cb-dem', mode: 'one', button: 'Записаться на «Дем ал»',
       text: 'Сначала греетесь в фитобочке, потом горячие камни и массаж.',
       photo: { src: 'images/massage-spina-2.webp', pos: '50% 45%', alt: 'Массаж спины и плеч' } },
-    { id: 'head', label: 'Лицо и волосы', item: 'sp-head', mode: 'one', button: 'Записаться на Spa головы',
+    { id: 'head', label: 'Лицо и волосы', item: 'sp-head', mode: 'one', short: 5, button: 'Записаться на Spa головы',
       text: 'Вода, пена и руки мастера. Свет в ванночке можно менять, попробуйте.',
       clips: [
         { src: 'video/golova-zeleny', w: 720, h: 1280, pos: '50% 52%', light: 'Зелёный свет', dot: '#6FD9A8', bg: '#0F241C', alt: 'Спа головы с зелёной подсветкой' },
@@ -866,8 +873,8 @@ const CONFIG = {
     lead: 'Наша главная программа. Приходите уставшей, уходите чистой, тёплой и\u00a0сонной.',
     items: [
       { title: 'Фитобочка', text: 'Греемся перед скрабом' },
-      { title: 'Кесе и кофейный скраб', text: 'Пилинг рукавицей, потом скраб и мытьё тела и головы' },
-      { title: 'Массаж с ног до головы', text: 'И вакуумные банки на спину' },
+      { title: 'Кесе и скраб', text: 'Пилинг рукавицей, потом солевой или кофейный скраб и мытьё тела и головы' },
+      { title: 'Массаж с ног до головы', text: 'И банки или медовый массаж на выбор' },
       { title: 'Чай', text: 'Травяной, с восточными сладостями' }
     ],
     big: { src: 'video/chay', w: 720, h: 1280, pos: '50% 48%', alt: 'Поднос с чайником, сухофруктами и орехами' },
@@ -1281,7 +1288,9 @@ function renderEvents() {
     $('#ev-title').replaceChildren(nameEl(rec));
     set('ev-price', rub(opts[0].price)); set('ev-price-cap', cap);
     set('ev-text', ev.text); set('ev-note', rec.item.doctor ? C.doctorNote : '');
-    $('#ev-list').replaceChildren(...(ev.parts || rec.item.parts).map(t => h('li', { text: t })));
+    const all = ev.parts || rec.item.parts, few = ev.short && all.length > ev.short;
+    $('#ev-list').replaceChildren(...(few ? all.slice(0, ev.short) : all).map(t => h('li', { text: t })));
+    const more = $('#ev-more'); more.hidden = !few; more.textContent = C.eventsMore; more.onclick = e => { e.preventDefault(); openPrice(ev.item); };
     const course = $('#ev-course'); course.hidden = !ev.showCourse;
     if (ev.showCourse) course.replaceChildren(h('p', { text: 'Курсом выгоднее' }), h('ul', null, ...options(rec.item, 'course').map((o, k) => h('li', null,
       h('button', { type: 'button', 'aria-label': 'Записаться на курс, ' + o.label + ', ' + rub(o.price), onclick: () => prefill({ event: ev.id, item: ev.item, mode: 'course', opt: k }) }, h('span', { text: o.label }), h('b', { text: rub(o.price) }))))));
@@ -1291,6 +1300,7 @@ function renderEvents() {
 }
 
 /* ── услуги и цены: вкладки, режим, раскрытие состава ── */
+let openPrice = () => {};
 function renderPrices() {
   const T = C.priceTabs;
   set('pr-h2', C.pricesTitle); set('pr-lead', C.pricesLead);
@@ -1320,7 +1330,7 @@ function renderPrices() {
           state.mode === 'course' && it.courseNote ? h('small', { class: 'pr__sub', text: 'Курс ' + it.courseNote }) : null),
         h('span', { class: 'pr__opts' }, ...os.map(o => h('span', { class: 'pr__opt' }, h('small', { text: o.label }), h('b', { text: rub(o.price) }), o.per ? h('small', { class: 'pr__per', text: o.per }) : null))),
         it.parts ? icon('down') : null);
-      return h('li', null, btn, it.parts ? h('div', { class: 'pr__parts', id }, h('div', null, h('ul', null, ...it.parts.map(p => h('li', { text: p }))), it.doctor ? h('p', { text: C.doctorNote }) : null)) : null);
+      return h('li', null, btn, it.parts ? h('div', { class: 'pr__parts', id }, h('div', null, h(it.num ? 'ol' : 'ul', null, ...it.parts.map(p => h('li', { text: p }))), it.doctor ? h('p', { text: C.doctorNote }) : null)) : null);
     })));
     $('#pr-notes').replaceChildren(...[t.note, state.mode === 'course' && t.courseNote].filter(Boolean).map(n => h('p', { text: n })));
     mark();
@@ -1343,6 +1353,12 @@ function renderPrices() {
     drawModes(t); drawList(t);
   }
   $('#pr-book').addEventListener('click', e => { e.preventDefault(); prefill({ event: '', item: state.pick, mode: state.mode }); });
+  /* открыть вкладку, раскрыть программу и подвести к ней */
+  openPrice = id => {
+    select(T.indexOf(ITEMS[id].tab)); state.pick = id; state.open = ITEMS[id].item.parts ? id : null; mark();
+    const row = $('#pr-list [data-id="' + id + '"]');
+    row.focus({ preventScroll: true }); row.scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'start' });
+  };
   select(0);
 }
 
