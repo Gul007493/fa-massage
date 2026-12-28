@@ -205,6 +205,7 @@ button{background:none;border:0;cursor:pointer;text-align:inherit}
 .clip img,.clip video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .clip video{opacity:0;transition:opacity .6s ease;pointer-events:none}
 .clip video.ready{opacity:1}
+.clip video.cut{transition:none}
 
 /* ══════════════ О салоне ══════════════ */
 .about{display:grid;gap:36px}
@@ -344,7 +345,8 @@ button{background:none;border:0;cursor:pointer;text-align:inherit}
 .wk__row li:nth-child(even){margin-top:34px}
 .wk__ph{display:block;width:100%;overflow:hidden;cursor:zoom-in;aspect-ratio:var(--ar)}
 .wk__ph img{width:100%;height:100%;object-fit:cover;transition:transform 1.2s var(--ease)}
-@media (hover:hover){.wk__ph:hover img{transform:scale(1.03)}}
+.wk__ph .clip video{transition:transform 1.2s var(--ease)}
+@media (hover:hover){.wk__ph:hover img,.wk__ph:hover video{transform:scale(1.03)}}
 .wk__cap{display:block;margin-top:10px;font:400 21px/1.15 var(--serif)}
 @media (min-width:1000px){.wk__row{overflow:visible;margin:0;padding:0;gap:20px}.wk__row li{flex:var(--g) 1 0;width:auto;min-width:0;max-width:300px}.wk__row li:nth-child(even){margin-top:64px}}
 
@@ -387,6 +389,7 @@ button{background:none;border:0;cursor:pointer;text-align:inherit}
 .sl__strip:focus-visible{outline-offset:-3px}
 .sl__strip li{flex:none;width:min(70vw, 340px);scroll-snap-align:start}
 .sl__strip img{width:100%;height:auto;aspect-ratio:9/16;object-fit:cover}
+.sl__strip .clip{height:auto;aspect-ratio:9/16}
 .sl__strip figcaption{margin-top:12px;font:400 24px/1.15 var(--serif)}
 
 /* ══════════════ Как добраться ══════════════ */
@@ -491,7 +494,9 @@ fieldset{border:0;min-width:0}
 .lbx__top{display:flex;justify-content:space-between;align-items:center;padding:12px var(--pad)}
 .lbx__fig{display:grid;place-items:center;min-height:0;padding:0 var(--pad);touch-action:pan-y;overflow:hidden}
 .lbx__fig img{width:auto;height:auto;max-width:min(100%, 520px);max-height:calc(100vh - 150px);max-height:calc(100dvh - 150px);object-fit:contain;animation:lbin .5s var(--ease) both}
-.rm .lbx__fig img{animation:none}
+.lbx__fig .clip{width:min(100%, 520px, calc((100vh - 150px) * .5625));width:min(100%, 520px, calc((100dvh - 150px) * .5625));height:auto;aspect-ratio:9/16;align-self:safe center;animation:lbin .5s var(--ease) both}
+.lbx__fig .clip img{width:100%;height:100%;max-width:none;max-height:none;object-fit:cover;animation:none}
+.rm .lbx__fig img,.rm .lbx__fig .clip{animation:none}
 @keyframes lbin{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
 .lbx__bar{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:14px var(--pad) calc(14px + env(safe-area-inset-bottom))}
 .lbx__bar p{font:400 24px/1.1 var(--serif)}
@@ -764,7 +769,7 @@ const CONFIG = {
     text: 'Салон только для\u00a0женщин, где можно выдохнуть и\u00a0никуда не\u00a0спешить.',
     left: 'Мы переехали на Строителей 28/3. Здесь дерево, тёплый приглушённый свет, фитобочка и лаунж, где после программы ждёт чай.',
     right: 'Принимаем по записи, на своё время. Спа-программы заканчиваются травяным чаем с восточными сладостями.',
-    photo: { src: 'images/lounge-potolok-oblaka.webp', pos: '50% 30%', alt: 'Лаунж с тканевым потолком, похожим на облака' }
+    photo: { src: 'video/launzh', cut: true, w: 720, h: 1280, pos: '50% 30%', alt: 'Лаунж с тканевым потолком, похожим на облака' }
   },
 
   contacts: {
@@ -880,7 +885,7 @@ const CONFIG = {
     { src: 'images/massage-spina-1.webp', pos: '50% 45%', ar: '9/16', g: 1.15, cap: 'Массаж спины', alt: 'Мастер делает массаж спины' },
     { src: 'images/vakuumnye-banki.webp', pos: '50% 58%', ar: '4/5', g: 1, cap: 'Вакуумные банки', alt: 'Вакуумные банки на спине' },
     { src: 'images/fito-bochka-halat.webp', pos: '50% 48%', ar: '2/3', g: 1.05, cap: 'Перед фитобочкой', alt: 'Гостья в халате у фитобочки' },
-    { src: 'images/bochonok-travy.webp', pos: '50% 82%', ar: '4/5', g: 1, cap: 'Травы для ног', alt: 'Бочонок с травами для ног' },
+    { src: 'video/travy', cut: true, w: 720, h: 1280, pos: '50% 82%', ar: '4/5', g: 1, cap: 'Травы для ног', alt: 'Бочонок с травами для ног' },
     { src: 'images/spa-golovy-siniy-svet.webp', pos: '50% 60%', ar: '9/16', g: 1.15, cap: 'Spa головы', alt: 'Отдых под куполом с синим светом' }
   ],
 
@@ -913,7 +918,7 @@ const CONFIG = {
     title: 'Наш новый салон', lead: 'Листайте: так у нас внутри.',
     photos: [
       { src: 'images/resepshen.webp', cap: 'Ресепшен', alt: 'Администратор за стойкой ресепшена' },
-      { src: 'images/lampa-uzor.webp', cap: 'Лампа и\u00a0узоры', alt: 'Мозаичная лампа и панно с узором' },
+      { src: 'video/lampa', cut: true, w: 720, h: 1280, pos: '50% 50%', cap: 'Лампа и\u00a0узоры', alt: 'Мозаичная лампа и панно с узором' },
       { src: 'images/umyvalniki.webp', cap: 'Умывальники', alt: 'Две раковины и зеркало с подсветкой' },
       { src: 'images/koridor-halat.webp', cap: 'Коридор к\u00a0кабинетам', alt: 'Гостья в халате идёт по коридору' },
       { src: 'images/razdevalka.webp', cap: 'Раздевалка', alt: 'Шкафчики и тапочки в раздевалке' }
@@ -1032,7 +1037,8 @@ function centerTab(box, btn) {
 const CLIPS = new Set();
 const clipIO = new IntersectionObserver(es => { es.forEach(e => { e.target._clip.ratio = e.isIntersecting ? e.intersectionRatio || .01 : 0; }); syncClips(); }, { threshold: [0, .25, .6] });
 function syncClips() {
-  const on = document.hidden ? [] : [...CLIPS].filter(c => c.want && c.ratio > 0).sort((a, b) => b.ratio - a.ratio).slice(0, 2);
+  const top = [...CLIPS].find(c => c.top); // открыт просмотр: играет только он
+  const on = document.hidden ? [] : [...CLIPS].filter(c => c.want && c.ratio > 0 && (!top || c === top)).sort((a, b) => b.ratio - a.ratio).slice(0, 2);
   CLIPS.forEach(c => {
     if (on.includes(c)) {
       if (!c.video.src) c.video.src = c.src;
@@ -1048,10 +1054,16 @@ function clip(p, want) {
   if (STILL) return c;
   const v = c.video = h('video', { autoplay: true, muted: true, loop: true, playsinline: true, preload: 'none', tabindex: '-1', 'aria-hidden': 'true', disablepictureinpicture: true, style: 'object-position:' + p.pos });
   v.muted = true;
+  // cut: постер равен первому кадру, поэтому видео встаёт сразу, без проявления, иначе движение двоится
+  if (p.cut && v.requestVideoFrameCallback) { v.classList.add('cut'); v.requestVideoFrameCallback(() => v.classList.add('ready')); }
   v.addEventListener('timeupdate', function ready() { if (v.currentTime > 0) { v.classList.add('ready'); v.removeEventListener('timeupdate', ready); } });
   box.append(v); box._clip = c; CLIPS.add(c); clipIO.observe(box);
   return c;
 }
+function dropClip(c) { if (!c || !c.video) return; clipIO.unobserve(c.box); CLIPS.delete(c); c.video.pause(); c.video.removeAttribute('src'); c.video.load(); syncClips(); }
+/* src из папки video без расширения: ролик с постером, иначе фото */
+const isClip = p => p.src.startsWith('video/');
+function media(p, sizes, extra) { if (!isClip(p)) return pic(p, sizes, extra); const c = clip(p, true); c.box.firstChild.draggable = false; return c.box; }
 
 /* ── шапка, меню, нижняя панель ── */
 const SECTIONS = [['events', 'Программы'], ['prices', 'Цены'], ['works', 'Как это проходит'], ['reviews', 'Отзывы'], ['salon', 'Салон'], ['visit', 'Контакты']];
@@ -1207,7 +1219,7 @@ function renderHero() {
 function renderAbout() {
   set('about-text', C.about.text);
   $('#about-row').append(h('p', { text: C.about.left }), h('p', { class: 'muted', text: C.about.right }));
-  $('#about-photo').append(pic(C.about.photo));
+  $('#about-photo').append(media(C.about.photo));
 }
 
 /* ── чего хочется: кадр растворён в фоне, свет спа головы ── */
@@ -1337,20 +1349,21 @@ const LB = [];
 function renderWorks() {
   set('wk-h2', C.worksTitle); set('wk-lead', C.worksLead);
   $('#wk-row').append(...C.works.map(p => { const idx = LB.push(p) - 1;
-    return h('li', { style: '--ar:' + p.ar + ';--g:' + p.g }, h('button', { class: 'wk__ph', type: 'button', 'aria-label': 'Открыть фото: ' + p.alt, onclick: e => openLbx(idx, e.currentTarget) }, pic(p, '(max-width: 999px) 270px, 300px')), h('span', { class: 'wk__cap', text: p.cap })); }));
+    return h('li', { style: '--ar:' + p.ar + ';--g:' + p.g }, h('button', { class: 'wk__ph', type: 'button', 'aria-label': (isClip(p) ? 'Открыть видео: ' : 'Открыть фото: ') + p.alt, onclick: e => openLbx(idx, e.currentTarget) }, media(p, '(max-width: 999px) 270px, 300px')), h('span', { class: 'wk__cap', text: p.cap })); }));
   setupLightbox();
 }
 let openLbx = () => {};
 function setupLightbox() {
-  const dlg = $('#lbx'); let cur = 0, opener = null;
+  const dlg = $('#lbx'); let cur = 0, opener = null, film = null;
   $('#lbx-close').append(icon('close')); $('#lbx-prev').append(icon('left')); $('#lbx-next').append(icon('right'));
   function show(i) {
-    cur = (i + LB.length) % LB.length; const p = LB[cur];
-    $('#lbx-fig').replaceChildren(h('img', { src: p.src, alt: p.alt, width: 1080, height: 1920, draggable: 'false' }));
+    cur = (i + LB.length) % LB.length; const p = LB[cur]; dropClip(film); film = null;
+    if (isClip(p)) { film = clip(p, true); film.top = true; film.box.firstChild.draggable = false; film.box.firstChild.loading = 'eager'; $('#lbx-fig').replaceChildren(film.box); }
+    else $('#lbx-fig').replaceChildren(h('img', { src: p.src, alt: p.alt, width: 1080, height: 1920, draggable: 'false' }));
     set('lbx-cap', p.cap); set('lbx-count', (cur + 1) + ' / ' + LB.length);
   }
   openLbx = (i, el) => { opener = el; show(i); dlg.showModal(); document.documentElement.classList.add('lock'); };
-  dlg.addEventListener('close', () => { document.documentElement.classList.remove('lock'); if (opener) opener.focus({ preventScroll: true }); });
+  dlg.addEventListener('close', () => { dropClip(film); film = null; document.documentElement.classList.remove('lock'); if (opener) opener.focus({ preventScroll: true }); });
   $('#lbx-close').addEventListener('click', () => dlg.close());
   $('#lbx-prev').addEventListener('click', () => show(cur - 1));
   $('#lbx-next').addEventListener('click', () => show(cur + 1));
@@ -1444,7 +1457,7 @@ function renderGift() {
 /* ── салон: лента высоких кадров ── */
 function renderSalon() {
   set('sl-h2', C.salon.title); set('sl-lead', C.salon.lead);
-  $('#sl-strip').append(...C.salon.photos.map(p => h('li', null, h('figure', null, pic(p, null, { draggable: 'false' }), h('figcaption', { text: p.cap })))));
+  $('#sl-strip').append(...C.salon.photos.map(p => h('li', null, h('figure', null, media(p, null, { draggable: 'false' }), h('figcaption', { text: p.cap })))));
   ribbon($('#sl-strip'), $('#sl-nav'), 'фото салона');
 }
 
