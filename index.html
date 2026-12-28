@@ -333,6 +333,7 @@ button{background:none;border:0;cursor:pointer;text-align:inherit}
 .mn__top{margin-bottom:clamp(32px, 4vw, 60px)}
 .mn{display:grid;grid-template-columns:minmax(0, 7fr) minmax(0, 5fr);gap:18px;align-items:end}
 .mn__big{aspect-ratio:9/16;max-width:360px;width:100%}
+.mn__big.soft{-webkit-mask-image:linear-gradient(90deg, #0000, #000 5% 95%, #0000), linear-gradient(#0000, #000 7% 93%, #0000);mask-image:linear-gradient(90deg, #0000, #000 5% 95%, #0000), linear-gradient(#0000, #000 7% 93%, #0000)}
 /* фото аркой, вокруг прорастает ветка из орнамента */
 .mn__small{position:relative;aspect-ratio:300/440;width:100%;max-width:320px;justify-self:end}
 .mn__arch{position:absolute;inset:6.4% 9.300% 0;overflow:hidden;border-radius:999px 999px 0 0;-webkit-mask:linear-gradient(#000 70%, #0000 99%);mask:linear-gradient(#000 70%, #0000 99%)}
@@ -1028,7 +1029,7 @@ const CONFIG = {
       { title: 'Массаж с ног до головы', text: 'И банки или медовый массаж на выбор' },
       { title: 'Чай', text: 'Травяной, с восточными сладостями' }
     ],
-    big: { src: 'video/chay', w: 720, h: 1280, pos: '50% 48%', alt: 'Поднос с чайником, сухофруктами и орехами' },
+    big: { src: 'video/chay-stolik', w: 1080, h: 1920, pos: '50% 60%', alt: 'Чайник, чашка и сладости на столике в лаунже' },
     small: { src: 'images/fitobochki.webp', pos: '50% 38%', alt: 'Две деревянные фитобочки в парной' },
     button: 'Записаться на Жаным сол'
   },
