@@ -100,8 +100,7 @@ button{background:none;border:0;cursor:pointer;text-align:inherit}
 .xmas .logo{transform:translateY(5px)}.xmas .logo svg{height:35px}
 .xmas .ft__logo{overflow:visible}
 .xmas #gift{position:relative}
-.snow{position:fixed;left:0;top:0;width:100%;height:100vh;height:100lvh;z-index:35;pointer-events:none;transition:opacity .5s}
-.snow.off{opacity:0}
+.snow{position:fixed;left:0;top:0;width:100%;height:100vh;height:100lvh;z-index:35;pointer-events:none}
 .t .ny{display:block;max-width:none;margin-bottom:10px;font:400 24px/1.2 var(--serif);color:#9A2A28;text-align:left;white-space:nowrap}
 @media (max-width:700px){.t .ny{font-size:21px}}
 @media (max-height:720px) and (min-width:701px){.t .ny{font-size:20px;margin-bottom:5px}}
@@ -1409,9 +1408,9 @@ function renderNewYear() {
   gar.innerHTML = layer('<defs>' + col.map((c, i) => '<radialGradient id="lamp' + i + '"><stop offset="0" stop-color="' + c + '" stop-opacity=".55"/><stop offset="1" stop-color="' + c + '" stop-opacity="0"/></radialGradient>').join('') + '</defs><path d="' + wire + '" fill="none" stroke="#6B5C45" stroke-width="1.600"/>' + bulbs, '') + lit.map(s => layer(s, ' class="on"')).join('');
   $('#gift').prepend(gar);
   if (RM) return;
-  /* снег: холст поверх страницы, клики проходят насквозь. Возле цен и формы записи снега нет, и холст не работает */
+  /* снег: холст поверх страницы, клики проходят насквозь. Идёт везде, а у цен и формы записи остаются только мелкие снежинки */
   const cv = h('canvas', { class: 'snow', 'aria-hidden': 'true' }), x = cv.getContext('2d'); document.body.append(cv);
-  let W = 0, H = 0, fl = [], raf = 0, t0 = 0, top = scrollY, sy = top, low = top > innerHeight * 1.5 ? 1 : 0, stop = 0; const near = new Set();
+  let W = 0, H = 0, fl = [], raf = 0, t0 = 0, top = scrollY, sy = top, low = top > innerHeight * 1.5 ? 1 : 0, calm = 0; const near = new Set();
   const spr = document.createElement('canvas'); spr.width = spr.height = 32; const q = spr.getContext('2d');
   const blob = (cy, r, c) => { const gr = q.createRadialGradient(16, cy, 0, 16, cy, r); gr.addColorStop(0, 'rgb(' + c + ' / 1)'); gr.addColorStop(.5, 'rgb(' + c + ' / .9)'); gr.addColorStop(1, 'rgb(' + c + ' / 0)'); q.fillStyle = gr; q.fillRect(0, 0, 32, 32); };
   q.globalAlpha = .26; blob(18.5, 13.5, '120 96 62'); q.globalAlpha = 1; blob(14.5, 11.5, '255 255 255'); // мягкая тень снизу, чтобы снег был виден на светлом
@@ -1421,17 +1420,16 @@ function renderNewYear() {
     while (fl.length < n) { const z = Math.random(); fl.push({ x: Math.random() * W, y: Math.random() * H, z, r: 2.4 + z * z * 6.6, v: 16 + z * 36, a: Math.random() * 6.3, w: .3 + Math.random() * .6 }); } fl.length = n; };
   const tick = t => { raf = requestAnimationFrame(tick); if (t - t0 < 10) return; // на быстрых экранах хватает каждого второго кадра
     const dt = Math.min(.05, (t - t0) / 1000), ds = Math.max(-H, Math.min(H, top - sy)); t0 = t; sy = top;
-    low += ((top > H * 1.5 ? 1 : 0) - low) * Math.min(1, dt * 3); x.clearRect(0, 0, W, H);
+    low += ((top > H * 1.5 ? 1 : 0) - low) * Math.min(1, dt * 3); calm += ((near.size ? 1 : 0) - calm) * Math.min(1, dt * 3); x.clearRect(0, 0, W, H);
     for (const f of fl) { f.a += dt * f.w; f.y += f.v * dt - ds * (.1 + f.z * .25); f.x += Math.sin(f.a) * (6 + f.z * 12) * dt;
-      if (f.y > H + 10) { f.y = -10; f.x = Math.random() * W; } else if (f.y < -12) f.y = H + 8;
+      if (f.y > H + 10) { f.y -= H + 20; f.x = Math.random() * W; } else if (f.y < -10) { f.y += H + 20; f.x = Math.random() * W; } // сдвиг на высоту экрана: после быстрой прокрутки снег не сбивается в полосу
       if (f.x > W + 10) f.x = -10; else if (f.x < -10) f.x = W + 10;
-      const a = (.5 + f.z * .5) * (f.z > .55 ? 1 - low : 1 - low * .45) * Math.min(1, Math.max(.12, (H * .94 - f.y) / (H * .24))); // внизу экрана, где текст, снег тает; дальше по странице остаются только мелкие снежинки
+      const a = (.5 + f.z * .5) * (f.z > .72 ? 1 - calm : 1) * (1 - low * .2) * Math.min(1, Math.max(.3 + low * .7, (H * .94 - f.y) / (H * .24))); // на первом экране снег внизу, где текст, прозрачнее
       if (a > .02) { x.globalAlpha = a; x.drawImage(spr, f.x - f.r, f.y - f.r, f.r * 2, f.r * 2); } } };
-  const run = () => { clearTimeout(stop); const off = near.size > 0; cv.classList.toggle('off', off);
-    if (document.hidden) { cancelAnimationFrame(raf); raf = 0; } else if (off) stop = setTimeout(() => { cancelAnimationFrame(raf); raf = 0; }, 550); else if (!raf) { t0 = performance.now(); sy = top; raf = requestAnimationFrame(tick); } };
+  const run = () => { if (document.hidden) { cancelAnimationFrame(raf); raf = 0; } else if (!raf) { t0 = performance.now(); sy = top; raf = requestAnimationFrame(tick); } };
   addEventListener('scroll', () => { top = Math.max(0, scrollY); }, { passive: true });
   size(); addEventListener('resize', size); document.addEventListener('visibilitychange', run);
-  const io = new IntersectionObserver(es => { es.forEach(e => e.isIntersecting ? near.add(e.target) : near.delete(e.target)); run(); }); ['#events', '#prices', '#booking'].forEach(i => io.observe($(i)));
+  const io = new IntersectionObserver(es => { es.forEach(e => e.isIntersecting ? near.add(e.target) : near.delete(e.target)); }, { rootMargin: '-25% 0px' }); ['#prices', '#booking'].forEach(i => io.observe($(i))); run();
 }
 
 /* ── сертификат ── */
