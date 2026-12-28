@@ -159,14 +159,15 @@ button{background:none;border:0;cursor:pointer;text-align:inherit}
 .st{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:var(--night);--u:1vh}
 @supports (height:1svh){.st{--u:1svh}}
 .ph{position:absolute;right:0;top:0;height:100%;width:max(56.25 * var(--u), 46vw);-webkit-mask:linear-gradient(90deg, #0000, #000 34%);mask:linear-gradient(90deg, #0000, #000 34%)}
-.ph video,.ph img{width:100%;height:100%;object-fit:cover;object-position:50% 80%}
+/* точка кадра: --p на компьютере, --mp на телефоне. Здесь для первого ролика, остальным ставит скрипт из CONFIG.hero.clips */
+.ph{--p:50% 45%;--mp:50% 50%}
+.ph video,.ph img{width:100%;height:100%;object-fit:cover;object-position:var(--p)}
 /* верх кадра чуть темнее, чтобы меню читалось и поверх штор */
 .st__top{position:absolute;inset:0 0 auto;height:150px;background:linear-gradient(rgb(21 17 15 / .82), rgb(21 17 15 / .6) 45%, transparent)}
 .st__out{position:absolute;inset:auto 0 0;height:40%;background:linear-gradient(transparent, var(--night));opacity:0}
-/* ролики первого экрана сменяют друг друга: следующий проявляется поверх */
+/* ролики первого экрана: следующий проявляется поверх, прежний под ним остаётся непрозрачным, поэтому чёрного кадра нет */
 .ph video{position:absolute;inset:0}.ph img[hidden]{display:none}
-.ph video ~ video{opacity:0;transition:opacity 1.4s ease}
-.ph video ~ video.on{opacity:1}
+.ph video{opacity:0}.ph video.on{opacity:1}.ph video.top{z-index:1;transition:opacity .9s linear}
 .in{position:absolute;left:12vw;top:0;width:36vw;height:100%;-webkit-mask:linear-gradient(90deg, #000 80%, #0000);mask:linear-gradient(90deg, #000 80%, #0000)}
 .in img{width:100%;height:100%;object-fit:cover;object-position:50% 62%}
 .c{position:absolute;left:4.5vw;bottom:calc(9 * var(--u));width:50vw}
@@ -180,7 +181,7 @@ button{background:none;border:0;cursor:pointer;text-align:inherit}
 .t span{text-align:right;max-width:420px}
 @media (max-width:700px){
   .ph{width:100%;height:66%;-webkit-mask:linear-gradient(0deg, #0000, #000 42%);mask:linear-gradient(0deg, #0000, #000 42%)}
-  .ph video,.ph img{object-position:30% 92%}
+  .ph video,.ph img{object-position:var(--mp)}
   .c{left:20px;right:20px;width:auto;bottom:30px}.c h1{font-size:min(47px, 8 * var(--u));margin-bottom:14px}.c p{font-size:17px;margin-bottom:20px}.c .btn{padding:0 22px;min-height:52px}
   .in{left:-4vw;width:62vw;height:calc(66 * var(--u))}.in img{object-position:50% 30%}
   .t{left:20px;right:20px;bottom:30px;display:block}.t b{font-size:33px;display:block;margin-bottom:14px}.t span{display:block;text-align:left}
@@ -188,7 +189,7 @@ button{background:none;border:0;cursor:pointer;text-align:inherit}
 /* планшет стоймя: видео тоже сверху */
 @media (min-width:701px) and (max-aspect-ratio:4/5){
   .ph{width:100%;height:66%;-webkit-mask:linear-gradient(0deg, #0000, #000 42%);mask:linear-gradient(0deg, #0000, #000 42%)}
-  .ph video,.ph img{object-position:50% 58%}
+  .ph video,.ph img{object-position:var(--mp)}
   .in{left:4vw;width:46vw;height:calc(66 * var(--u))}.in img{object-position:50% 40%}
   .c{width:auto;right:4.5vw;bottom:calc(6 * var(--u))}
 }
@@ -532,7 +533,7 @@ html.lock{overflow:hidden}
 <main id="main">
   <section class="hero" id="top" aria-labelledby="hero-h1">
     <div class="st" id="hero-st">
-      <div class="ph" id="hero-ph"><video autoplay muted loop playsinline poster="video/glavny.webp" tabindex="-1" aria-hidden="true" disablepictureinpicture><source src="video/glavny-720.mp4" type="video/mp4" media="(max-width:900px)"><source src="video/glavny.mp4" type="video/mp4"></video><img src="video/glavny.webp" alt="Мастер делает массаж головы" width="1080" height="1920" hidden></div>
+      <div class="ph" id="hero-ph"><video class="on" autoplay muted playsinline poster="video/g1-spa-golovy.webp" data-src="video/g1-spa-golovy.mp4" tabindex="-1" aria-hidden="true" disablepictureinpicture></video><img src="video/g1-spa-golovy.webp" alt="Спа головы с водяной аркой" width="720" height="1280" hidden></div>
       <div class="in" id="hero-in"><picture><source srcset="images/divan-relax-time-640.webp" media="(max-width:480px)"><img src="images/divan-relax-time.webp" alt="" width="1080" height="1920" fetchpriority="high"></picture></div>
       <div class="st__top"></div>
       <div class="st__out" id="hero-out"></div>
@@ -542,8 +543,8 @@ html.lock{overflow:hidden}
     </div>
   </section>
   <script>
-    /* только постер, если просили меньше движения или экономят трафик */
-    (function () { var s = navigator.connection && navigator.connection.saveData; if (!s && !document.documentElement.classList.contains('rm')) return;
+    /* только постер, если просили меньше движения или экономят трафик: ролик тогда даже не скачивается */
+    (function () { var s = navigator.connection && navigator.connection.saveData; if (!s && !document.documentElement.classList.contains('rm')) { var f = document.querySelector('#hero-ph video'); f.muted = true; f.src = f.dataset.src; return; }
       var p = document.getElementById('hero-ph'), v = p.querySelector('video'); v.pause(); v.remove(); p.querySelector('img').hidden = false; })();
   </script>
 
@@ -740,12 +741,13 @@ html.lock{overflow:hidden}
 const CONFIG = {
   name: 'F/A spa & massage',
   hero: {
-    /* ролики по кругу после video/glavny; hold: сколько секунд на экране, pos и mpos: точка кадра на компьютере и телефоне */
-    first: 7,
+    /* ролики по кругу, каждый играет один раз от начала до конца. small: есть версия -720 для экранов до 900px.
+       pos и mpos: точка кадра на компьютере и телефоне. Первый ролик стоит ещё и в разметке #hero-ph */
     clips: [
-      { src: 'video/golova-zeleny.mp4', hold: 6, pos: '60% 42%', mpos: '70% 45%' },
-      { src: 'video/chay.mp4', hold: 6, pos: '50% 45%', mpos: '50% 42%' },
-      { src: 'video/golova-fiolet.mp4', hold: 6, pos: '50% 30%', mpos: '50% 30%' }
+      { src: 'video/g1-spa-golovy', pos: '50% 45%', mpos: '50% 50%' },
+      { src: 'video/g2-massazh', small: true, pos: '50% 62%', mpos: '50% 85%' },
+      { src: 'video/g3-voda', small: true, pos: '50% 34%', mpos: '50% 80%' },
+      { src: 'video/g4-stopy', small: true, pos: '50% 55%', mpos: '50% 100%' }
     ],
     street: 'Женский спа\u2060-\u2060салон в\u00a0Караганде', rate: '5,0 в\u00a02ГИС, 1394\u00a0оценки',
     title: ['Здесь вас', 'никто', 'не\u00a0торопит'],
@@ -1184,21 +1186,44 @@ function renderHero() {
   measure();
   if (document.fonts) { document.fonts.load('100px "Yeseva One"', 'F/A').then(measure, () => {}); document.fonts.ready.then(measure); }
   if (STILL || !video) { if (video) video.remove(); return; }
-  /* смена роликов: на экране играет один, второй только на время перехода */
-  const list = [{ el: video, hold: H.first }, ...H.clips.map(c => ({ ...c, el: null }))];
-  let vis = true, cur = 0, prev = null, timer = 0;
-  const live = () => vis && !document.hidden, start = v => { const p = v.play(); if (p) p.catch(() => {}); };
-  const make = c => { if (!c.el) { c.el = h('video', { muted: true, loop: true, playsinline: true, preload: 'auto', src: c.src, tabindex: '-1', 'aria-hidden': 'true', disablepictureinpicture: '' }); c.el.muted = true; c.el.style.objectPosition = mob ? c.mpos : c.pos; } return c.el; };
-  const plan = () => { clearTimeout(timer); if (live()) timer = setTimeout(next, list[cur].hold * 1000); };
-  function next() {
-    const n = (cur + 1) % list.length, a = list[cur].el, b = make(list[n]);
-    const go = () => { b.removeEventListener('playing', go); if (!live() || list[cur].el !== a) return;
-      prev = a; cur = n; if (n) { ph.append(b); b.offsetWidth; b.classList.add('on'); } else a.classList.remove('on'); // главный ролик лежит снизу: верхний просто гаснет
-      setTimeout(() => { if (prev === a) { a.pause(); if (a !== video) { a.classList.remove('on'); a.remove(); } prev = null; } make(list[(cur + 1) % list.length]); }, 1600); plan(); };
-    b.addEventListener('playing', go); if (n && !b.isConnected) ph.append(b); start(b);
-    clearTimeout(timer); timer = setTimeout(() => { b.removeEventListener('playing', go); if (list[cur].el === a) plan(); }, 8000); // не загрузился: остаёмся на прежнем
+  /* смена роликов: каждый играет один раз с начала. За секунду до конца поверх проявляется следующий, оба продолжают играть.
+     Следующий грузится заранее; не успел, значит текущий остаётся на экране, пока тот не будет готов */
+  const LEAD = 1.05, FADE = 900, low = matchMedia('(max-width:900px)').matches;
+  const list = H.clips.map((c, i) => ({ ...c, el: i ? null : video }));
+  let vis = true, cur = 0, prev = null, pend = null, timer = 0, done = 0;
+  const live = () => vis && !document.hidden, after = () => list[(cur + 1) % list.length];
+  const play = v => { v._home = false; const p = v.play(); return p || Promise.resolve(); };
+  const rest = v => { v.pause(); v.currentTime = 0; v._home = true; }; // к следующему показу ролик уже стоит на первом кадре
+  const aim = c => { c.el.style.setProperty('--p', c.pos); c.el.style.setProperty('--mp', c.mpos); };
+  function warm() { // загрузить следующий: короткий невидимый пуск нужен iPhone, без него он ролик заранее не качает
+    const c = after(); if (!live()) return;
+    if (!c.el) { c.el = h('video', { muted: true, playsinline: true, preload: 'auto', src: c.src + (low && c.small ? '-720' : '') + '.mp4', tabindex: '-1', 'aria-hidden': 'true', disablepictureinpicture: '' }); c.el.muted = true; aim(c); ph.append(c.el); }
+    const v = c.el; if (v.readyState > 2 || v._warm) return;
+    v._warm = true; play(v).then(() => { if (v !== pend && v !== list[cur].el) rest(v); }).catch(() => {}).then(() => { v._warm = false; });
   }
-  const sync = () => { if (live()) { start(list[cur].el); plan(); } else { clearTimeout(timer); list.forEach(c => c.el && c.el.pause()); } };
+  function finish() { clearTimeout(done); if (prev) { prev.classList.remove('on'); rest(prev); prev = null; } list[cur].el.classList.remove('top'); warm(); }
+  function plan() {
+    clearTimeout(timer); if (!live() || pend) return;
+    const v = list[cur].el, left = v.ended ? 0 : v.duration ? v.duration - v.currentTime - LEAD : .5;
+    if (left > .01) timer = setTimeout(plan, Math.max(20, left * 1000)); else next();
+  }
+  function next() {
+    if (prev) finish();
+    const n = (cur + 1) % list.length, a = list[cur].el; warm(); const b = list[n].el;
+    if (b._warm || b.seeking || b.readyState < 3 || !b._home) { if (!b._warm && !b.seeking && !b._home) rest(b); timer = setTimeout(plan, 60); return; }
+    pend = b;
+    const go = () => { if (pend !== b) return; pend = null; prev = a; cur = n;
+      b.classList.add('top'); b.offsetWidth; b.classList.add('on'); done = setTimeout(finish, FADE + 60); plan(); };
+    if (b.requestVideoFrameCallback) b.requestVideoFrameCallback(go);
+    b.addEventListener('playing', () => setTimeout(go, 80), { once: true });
+    timer = setTimeout(() => { if (pend === b) { pend = null; rest(b); plan(); } }, 4000); // не пошёл: пробуем ещё раз
+    play(b).catch(() => { if (pend === b) { pend = null; timer = setTimeout(plan, 500); } });
+  }
+  function sync() {
+    if (live()) { const v = list[cur].el; if (!v.ended) play(v).catch(() => {}); warm(); plan(); return; }
+    clearTimeout(timer); if (pend) { rest(pend); pend = null; } finish(); list.forEach(c => c.el && c.el.pause());
+  }
+  video.removeAttribute('autoplay'); aim(list[0]);
   new IntersectionObserver(([e]) => { vis = e.isIntersecting; sync(); }).observe(st);
   document.addEventListener('visibilitychange', sync);
 }
