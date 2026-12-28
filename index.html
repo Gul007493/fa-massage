@@ -11,8 +11,8 @@
 <meta property="og:locale" content="ru_RU">
 <meta property="og:title" content="F/A spa &amp; massage, женский спа-салон в Караганде">
 <meta property="og:description" content="Массаж, фитобочка, спа головы и травяной чай после. Приходите одна, с мамой или с подругой.">
-<!-- после публикации заменить на полный адрес: https://ваш-адрес/images/og.jpg -->
-<meta property="og:image" content="images/og.jpg">
+<!-- полный адрес обязателен для превью ссылки; при смене домена поменять и здесь -->
+<meta property="og:image" content="https://fa-massage.vercel.app/images/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -363,7 +363,7 @@ button{background:none;border:0;cursor:pointer;text-align:inherit}
 }
 @media (min-width:1500px){.mn{grid-template-columns:minmax(0, 465px) minmax(0, 1fr) minmax(0, 300px)}}
 
-/* ══════════════ Как это проходит: пять кадров в ряд ══════════════ */
+/* ══════════════ Наши процедуры: пять кадров в ряд ══════════════ */
 .wk__head{display:grid;gap:14px;margin-bottom:clamp(24px, 3vw, 44px)}
 @media (min-width:900px){.wk__head{grid-template-columns:1fr minmax(0, 380px);align-items:end}}
 .wk__row{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding-left:var(--pad);margin:0 calc(var(--pad) * -1);padding:4px var(--pad);scrollbar-width:none;align-items:flex-start}
@@ -588,16 +588,47 @@ fieldset{border:0;min-width:0}
 @media (min-width:1080px){.mbar{display:none}}
 @media (max-width:1079px){body{padding-bottom:calc(72px + env(safe-area-inset-bottom))}}
 
-/* ══════════════ Просмотр фото ══════════════ */
-.lbx{border:0;padding:0;max-width:none;max-height:none;width:100%;height:100%;background:var(--night);color:var(--paper)}
-.lbx[open]{display:grid;grid-template-rows:auto 1fr auto}
-.lbx__top{display:flex;justify-content:space-between;align-items:center;padding:12px var(--pad)}
-.lbx__fig{display:grid;place-items:center;min-height:0;padding:0 var(--pad);touch-action:pan-y;overflow:hidden}
-.lbx__fig img{width:auto;height:auto;max-width:min(100%, 520px);max-height:calc(100vh - 150px);max-height:calc(100dvh - 150px);object-fit:contain;animation:lbin .5s var(--ease) both}
-.rm .lbx__fig img{animation:none}
-@keyframes lbin{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
-.lbx__bar{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:14px var(--pad) calc(14px + env(safe-area-inset-bottom))}
-.lbx__bar p{font:400 24px/1.1 var(--serif)}
+/* ══════════════ Окно процедуры ══════════════ */
+.prc{border:0;padding:0;max-width:none;max-height:none;width:100%;height:100%;overflow:hidden;background:rgb(21 17 15 / .9);color:var(--paper)}
+.prc[open]{display:grid;align-items:end;animation:vofade .3s both}
+.prc::backdrop{background:none}
+.prc__in{position:relative;display:flex;flex-direction:column;height:calc(100vh - 44px);height:calc(100dvh - 44px);min-height:0;background:var(--warm);border-top:1px solid var(--line);touch-action:pan-y;overscroll-behavior:contain;animation:prcin .55s var(--ease) both}
+@keyframes prcin{from{transform:translateY(36px)}}
+.prc__close{position:absolute;right:12px;top:12px;z-index:2;background:var(--warm)}
+.prc__fig{flex:1 1 0;min-height:130px;display:flex;justify-content:center;padding:26px 20px 0}
+.prc__ph{position:relative;aspect-ratio:4/5;max-width:100%;border-radius:999px 999px 0 0}
+.prc__ph::before{content:"";position:absolute;inset:-9px -9px 0;border:1px solid var(--gold);border-bottom:0;border-radius:inherit}
+.prc__ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit;-webkit-user-drag:none}
+.prc__copy{flex:0 1 auto;min-height:0;overflow-y:auto;touch-action:pan-y;padding:22px 20px 18px;border-top:1px solid var(--line)}
+.prc__copy .h2{font-size:clamp(38px, 4.4vw, 60px);outline:none}
+.prc__text{margin-top:12px;color:var(--fg);max-width:46ch}
+.prc__row{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:8px 24px;margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
+.prc__name small{display:block;font:400 15px/1.4 var(--sans);color:var(--fg-2)}
+.prc__name{font:400 22px/1.15 var(--serif)}
+.prc__price{display:grid;gap:2px;justify-items:end;margin-left:auto}
+.prc__price > span{display:flex;align-items:baseline;gap:12px;white-space:nowrap}
+.prc__price span span{font-size:15px;color:var(--fg-2)}
+.prc__price b{font:400 26px/1.15 var(--serif);color:var(--gold)}
+.prc__price s{font-size:18px;color:var(--fg-2);text-decoration-thickness:1px}
+.prc__price small{font:400 15px/1.3 var(--sans);color:var(--fg)}
+.prc__foot{flex:none;display:flex;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+.prc__foot .btn{flex:1;min-width:0}
+.prc.swap .prc__ph img,.prc.swap .prc__copy > *{animation:prcsw .5s var(--ease) both}
+@keyframes prcsw{from{opacity:0}}
+@media (max-width:699px) and (max-height:700px){.prc__in{height:calc(100vh - 28px);height:calc(100dvh - 28px)}.prc__fig{padding-top:20px}.prc__copy{padding:16px 20px 12px}.prc__copy .h2{font-size:34px}.prc__text{margin-top:8px;font-size:16px;line-height:1.45}.prc__row{margin-top:12px;padding-top:10px}}
+@media (min-width:700px){
+  .prc[open]{place-items:center}
+  .prc__in{display:grid;grid-template-columns:minmax(0, .82fr) minmax(0, 1fr);grid-template-rows:minmax(0, 1fr) auto;column-gap:clamp(28px, 4vw, 64px);width:min(1040px, 100% - 2 * var(--pad));height:min(680px, 100vh - 48px);height:min(680px, 100dvh - 48px);border:1px solid var(--line);padding-right:clamp(24px, 4vw, 56px)}
+  .prc__fig{grid-row:1/3;min-height:0;padding:clamp(24px, 5vh, 46px) 0 0 clamp(28px, 4vw, 52px)}
+  .prc__ph{width:100%;aspect-ratio:auto}
+  .prc__copy{border:0;padding:clamp(56px, 11vh, 92px) 0 20px;align-self:end;max-height:100%}
+  .prc__text{margin-top:18px;font-size:18px}
+  .prc__row{margin-top:26px;padding-top:20px}
+  .prc__foot{border:0;padding:6px 0 clamp(20px, 5vh, 46px);gap:10px}
+  .prc__foot .btn{flex:0 1 240px;margin-right:auto}
+}
+@media (min-width:700px) and (max-height:480px){.prc__in{height:calc(100vh - 16px);height:calc(100dvh - 16px)}.prc__fig{padding-top:18px}.prc__copy{padding:14px 0 8px}.prc__copy .h2{font-size:30px;padding-right:56px}.prc__text{margin-top:6px;font-size:15px;line-height:1.4;max-width:none}.prc__row{margin-top:10px;padding-top:8px}.prc__foot{padding:4px 0 10px}}
+.rm .prc,.rm .prc *{animation:none!important}
 
 /* ══════════════ Просмотр видеоотзывов ══════════════ */
 .vo{border:0;padding:0;max-width:none;max-height:none;width:100%;height:100%;overflow:hidden;background:rgb(21 17 15 / .98);color:var(--paper);--vw:min(100vw - 2 * var(--pad), (100vh - 204px) * .5625);--vw:min(100vw - 2 * var(--pad), (100dvh - 204px - env(safe-area-inset-bottom, 0px)) * .5625)}
@@ -881,10 +912,21 @@ html.lock{overflow:hidden}
   </div>
 </dialog>
 
-<dialog class="lbx" id="lbx" aria-label="Просмотр фото">
-  <div class="lbx__top"><span id="lbx-count"></span><button class="rbtn" id="lbx-close" aria-label="Закрыть"></button></div>
-  <div class="lbx__fig" id="lbx-fig"></div>
-  <div class="lbx__bar"><p id="lbx-cap" aria-live="polite"></p><div class="navbtns"><button class="rbtn" id="lbx-prev" aria-label="Предыдущее фото"></button><button class="rbtn" id="lbx-next" aria-label="Следующее фото"></button></div></div>
+<dialog class="prc" id="prc" aria-labelledby="prc-t">
+  <div class="prc__in" id="prc-in">
+    <button class="rbtn prc__close" type="button" id="prc-close" aria-label="Закрыть"></button>
+    <figure class="prc__fig" id="prc-fig"></figure>
+    <div class="prc__copy" id="prc-copy">
+      <h2 class="h2" id="prc-t" tabindex="-1"></h2>
+      <p class="prc__text" id="prc-text"></p>
+      <div class="prc__row" id="prc-row"></div>
+    </div>
+    <div class="prc__foot">
+      <button class="btn btn--main" type="button" id="prc-book">Записаться</button>
+      <button class="rbtn" type="button" id="prc-prev" aria-label="Предыдущая процедура"></button>
+      <button class="rbtn" type="button" id="prc-next" aria-label="Следующая процедура"></button>
+    </div>
+  </div>
 </dialog>
 
 <noscript><p style="padding:140px 24px;font-size:18px">F/A spa &amp; massage, женский спа-салон. Караганда, проспект Строителей 28/3, блок Б. Запись в WhatsApp: +7 700 228 98 22.</p></noscript>
@@ -1022,7 +1064,7 @@ const CONFIG = {
   /* Главная программа */
   main: {
     item: 'sp-zhanym', title: 'Жаным сол',
-    lead: 'Наша главная программа. Приходите уставшей, уходите чистой, тёплой и\u00a0сонной.',
+    lead: 'Наша главная программа. Приходите уставшей, уходите чистой, тёплой и\u00a0расслабленной.',
     items: [
       { title: 'Фитобочка', text: 'Греемся перед скрабом' },
       { title: 'Кесе и скраб', text: 'Пилинг рукавицей, потом солевой или кофейный скраб и мытьё тела и головы' },
@@ -1034,15 +1076,21 @@ const CONFIG = {
     button: 'Записаться на Жаным сол'
   },
 
-  worksTitle: 'Как это проходит',
-  worksLead: 'Свет, руки, тепло и травы. Нажмите на фото, чтобы рассмотреть.',
-  /* ar: пропорции кадра, g: доля ширины в ряду */
+  worksTitle: 'Наши процедуры',
+  worksLead: 'Нажмите на фото, чтобы узнать подробнее.',
+  /* ar: пропорции кадра, g: доля ширины в ряду. item: id программы из priceTabs, оттуда название, время и цена.
+     pre: слова перед названием программы */
   works: [
-    { src: 'images/massage-spina-1.webp', pos: '50% 45%', ar: '9/16', g: 1.15, cap: 'Массаж спины', alt: 'Мастер делает массаж спины' },
-    { src: 'images/vakuumnye-banki.webp', pos: '50% 58%', ar: '4/5', g: 1, cap: 'Вакуумные банки', alt: 'Вакуумные банки на спине' },
-    { src: 'images/fito-bochka-halat.webp', pos: '50% 48%', ar: '2/3', g: 1.05, cap: 'Перед фитобочкой', alt: 'Гостья в халате у фитобочки' },
-    { src: 'images/bochonok-travy.webp', pos: '50% 82%', ar: '4/5', g: 1, cap: 'Травы для ног', alt: 'Бочонок с травами для ног' },
-    { src: 'images/spa-golovy-siniy-svet.webp', pos: '50% 60%', ar: '9/16', g: 1.15, cap: 'Spa головы', alt: 'Отдых под куполом с синим светом' }
+    { src: 'images/massage-spina-1.webp', pos: '50% 45%', ar: '9/16', g: 1.15, cap: 'Массаж спины', alt: 'Мастер делает массаж спины', item: 'ms-back',
+      text: 'Мастер прорабатывает поясницу, спину, шею и плечи, потом массирует голову. Бонусом банки или медовый массаж на выбор.' },
+    { src: 'images/vakuumnye-banki.webp', pos: '50% 58%', ar: '4/5', g: 1, cap: 'Вакуумные банки', alt: 'Вакуумные банки на спине', item: 'ms-health', pre: 'Входят в',
+      text: 'Стеклянные банки ставят на спину, они слегка втягивают кожу. После них могут остаться круглые следы, со временем они проходят.' },
+    { src: 'images/fito-bochka-halat.webp', pos: '50% 48%', ar: '2/3', g: 1.05, cap: 'Фитобочка', alt: 'Гостья в халате у фитобочки', item: 'sp-zhanym', pre: 'Входит в',
+      text: 'Вы сидите в деревянной бочке с тёплым паром, голова остаётся снаружи. Тело прогревается перед скрабом и массажем. Если вы беременны, есть проблемы с сердцем или давлением, сначала посоветуйтесь с врачом.' },
+    { src: 'images/bochonok-travy.webp', pos: '50% 82%', ar: '4/5', g: 1, cap: 'Ритуал для ног', alt: 'Бочонок с травами для ног', item: 'cb-feet', pre: 'Входит в',
+      text: 'Ноги греются в деревянном бочонке с травами и морской солью. Потом массаж стоп и икр и горячие камни.' },
+    { src: 'images/spa-golovy-siniy-svet.webp', pos: '50% 60%', ar: '9/16', g: 1.15, cap: 'Spa головы', alt: 'Отдых под куполом с синим светом', item: 'sp-head',
+      text: '10 видов релакса для лица и головы. Массаж, пилинг, мытьё, маска для волос, паротерапия и сушка с мастером.' }
   ],
 
   /* Фрагменты настоящих отзывов из 2ГИС, текст не менять */
@@ -1229,7 +1277,7 @@ function clip(p, want) {
 }
 
 /* ── шапка, меню, нижняя панель ── */
-const SECTIONS = [['events', 'Программы'], ['prices', 'Цены'], ['works', 'Как это проходит'], ['reviews', 'Отзывы'], ['salon', 'Салон'], ['visit', 'Контакты']];
+const SECTIONS = [['events', 'Программы'], ['prices', 'Цены'], ['works', 'Процедуры'], ['reviews', 'Отзывы'], ['salon', 'Салон'], ['visit', 'Контакты']];
 function renderChrome() {
   $('#nav').append(...SECTIONS.map(([id, t]) => h('a', { href: '#' + id, text: t })));
   $('#menu-nav').append(...SECTIONS.map(([id, t]) => h('a', { href: '#' + id, text: t })), h('a', { href: '#booking', text: 'Записаться' }));
@@ -1599,7 +1647,7 @@ function vineCard(box) {
       return [W + o - w, -o + R + d - run - arc]; }, L, { size: 2.5 }); }
   box.append(svg); grow(box);
 }
-/* «Как это проходит»: одна ветка идёт за арками и переброшена через овалы */
+/* «Наши процедуры»: одна ветка идёт за арками и переброшена через овалы */
 function vineRow(ul) {
   const li = h('li', { class: 'wk__vine', 'aria-hidden': 'true', role: 'presentation' }); ul.append(li); let was = 0;
   const draw = () => {
@@ -1626,32 +1674,51 @@ function renderMain() {
   mixed($('#mn-book'), N.button).addEventListener('click', e => { e.preventDefault(); prefill({ event: '', item: N.item, mode: 'one' }); });
 }
 
-/* ── как это проходит + просмотр фото ── */
-const LB = [];
+/* ── наши процедуры + окно с описанием, ценой и записью ── */
 function renderWorks() {
   set('wk-h2', C.worksTitle); set('wk-lead', C.worksLead);
-  $('#wk-row').append(...C.works.map(p => { const idx = LB.push(p) - 1;
-    return h('li', { style: '--ar:' + p.ar + ';--g:' + p.g }, h('button', { class: 'wk__ph', type: 'button', 'aria-label': 'Открыть фото: ' + p.alt, onclick: e => openLbx(idx, e.currentTarget) }, pic(p, '(max-width: 999px) 270px, 300px')), h('span', { class: 'wk__cap', text: p.cap })); }));
-  vineRow($('#wk-row')); setupLightbox();
+  $('#wk-row').append(...C.works.map((p, i) => h('li', { style: '--ar:' + p.ar + ';--g:' + p.g }, h('button', { class: 'wk__ph', type: 'button', 'aria-label': 'Подробнее: ' + p.cap, onclick: e => openProc(i, e.currentTarget) }, pic(p, '(max-width: 999px) 270px, 300px')), h('span', { class: 'wk__cap', text: p.cap }))));
+  vineRow($('#wk-row')); setupProc();
 }
-let openLbx = () => {};
-function setupLightbox() {
-  const dlg = $('#lbx'); let cur = 0, opener = null;
-  $('#lbx-close').append(icon('close')); $('#lbx-prev').append(icon('left')); $('#lbx-next').append(icon('right'));
+let openProc = () => {};
+function setupProc() {
+  const L = C.works, dlg = $('#prc'), box = $('#prc-in'); let cur = 0, opener = null, live = false, leaving = false, then = null, sx = null;
+  $('#prc-close').append(icon('close')); $('#prc-prev').append(icon('left')); $('#prc-next').append(icon('right'));
   function show(i) {
-    cur = (i + LB.length) % LB.length; const p = LB[cur];
-    $('#lbx-fig').replaceChildren(h('img', { src: p.src, alt: p.alt, width: 1080, height: 1920, draggable: 'false' }));
-    set('lbx-cap', p.cap); set('lbx-count', (cur + 1) + ' / ' + LB.length);
+    cur = (i + L.length) % L.length; const p = L[cur], rec = ITEMS[p.item], os = options(rec.item, 'one'), sale = os.find(o => o.old);
+    $('#prc-fig').replaceChildren(h('div', { class: 'prc__ph' }, h('img', { src: p.src, alt: p.alt, width: 1080, height: 1920, draggable: 'false', style: 'object-position:' + p.pos })));
+    set('prc-t', p.cap); set('prc-text', p.text);
+    $('#prc-row').replaceChildren(h('p', { class: 'prc__name' }, p.pre ? h('small', { text: p.pre }) : null, nameEl(rec)),
+      h('p', { class: 'prc__price' }, ...os.map(o => h('span', null, h('span', { text: o.label }), h('b', { text: rub(o.price) }), oldPrice(o))), sale ? h('small', { text: saleNote(sale) }) : null));
+    $('#prc-copy').scrollTop = 0;
+    new Image().src = L[(cur + 1) % L.length].src;
   }
-  openLbx = (i, el) => { opener = el; show(i); dlg.showModal(); document.documentElement.classList.add('lock'); };
-  dlg.addEventListener('close', () => { document.documentElement.classList.remove('lock'); if (opener) opener.focus({ preventScroll: true }); });
-  $('#lbx-close').addEventListener('click', () => dlg.close());
-  $('#lbx-prev').addEventListener('click', () => show(cur - 1));
-  $('#lbx-next').addEventListener('click', () => show(cur + 1));
-  dlg.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') show(cur - 1); if (e.key === 'ArrowRight') show(cur + 1); });
-  let sx = null; const fig = $('#lbx-fig');
-  fig.addEventListener('pointerdown', e => { sx = e.clientX; });
-  fig.addEventListener('pointerup', e => { if (sx == null) return; const d = e.clientX - sx; sx = null; if (Math.abs(d) > 50) show(cur + (d < 0 ? 1 : -1)); else if (e.target === e.currentTarget) dlg.close(); });
+  const go = d => { show(cur + d); replay(dlg); };
+  openProc = (i, el) => {
+    opener = el; live = true; show(i); dlg.classList.remove('swap'); dlg.showModal(); document.documentElement.classList.add('lock'); $('#prc-t').focus({ preventScroll: true });
+    if (!leaving) { history.scrollRestoration = 'manual'; history.pushState({ proc: 1 }, ''); } // кнопка «назад» закрывает окно, а не сайт
+  };
+  const after = () => { history.scrollRestoration = 'auto'; const f = then; then = null; if (f) f(); };
+  /* крестик, фон, Esc, «назад» и «Записаться» приходят сюда */
+  function shut() {
+    if (!live) return; live = false;
+    if (dlg.open) dlg.close(); document.documentElement.classList.remove('lock');
+    if (opener) opener.focus({ preventScroll: true });
+    if (history.state && history.state.proc && !leaving) { leaving = true; history.back(); } else if (!leaving) after();
+  }
+  addEventListener('popstate', () => {
+    if (leaving) { leaving = false; if (dlg.open) history.pushState({ proc: 1 }, ''); else after(); return; }
+    shut();
+  });
+  dlg.addEventListener('cancel', e => { e.preventDefault(); shut(); }); dlg.addEventListener('close', () => { if (!dlg.open) shut(); });
+  $('#prc-close').addEventListener('click', shut);
+  dlg.addEventListener('click', e => { if (e.target === dlg) shut(); });
+  $('#prc-prev').addEventListener('click', () => go(-1)); $('#prc-next').addEventListener('click', () => go(1));
+  $('#prc-book').addEventListener('click', () => { const item = L[cur].item; then = () => prefill({ event: '', item, mode: 'one' }); shut(); });
+  dlg.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') go(-1); if (e.key === 'ArrowRight') go(1); });
+  box.addEventListener('pointerdown', e => { sx = e.pointerType === 'mouse' || e.target.closest('button') ? null : e.clientX; });
+  box.addEventListener('pointercancel', () => { sx = null; });
+  box.addEventListener('pointerup', e => { if (sx == null) return; const d = e.clientX - sx; sx = null; if (Math.abs(d) > 50) go(d < 0 ? 1 : -1); });
 }
 
 /* лента: палец, мышь, стрелки */
@@ -1908,7 +1975,7 @@ function renderBooking() {
   press($('#b-master'), '');
   syncService();
   F.service.addEventListener('change', () => { const e = C.events.find(x => x.id === B.event); if (e && e.item !== F.service.value) B.event = ''; B.mode = 'one'; B.opt = 0; syncService(); clearErr('service'); });
-  F.phone.addEventListener('input', () => { F.phone.value = maskPhone(F.phone.value); clearErr('phone'); drawSum(); });
+  F.phone.addEventListener('input', editPhone);
   F.name.addEventListener('input', () => { clearErr('name'); drawSum(); });
   $('#bk-form').addEventListener('submit', e => { e.preventDefault(); if (step < 2) next(); else $('#bk-send').click(); });
   $('#bk-send').addEventListener('click', send);
@@ -1967,6 +2034,19 @@ function prefill({ event, item, mode, opt: o } = {}) {
   syncService();
   $('#bk-card').classList.remove('sent'); clearErr('service'); toStep(0);
   $(innerWidth < 1000 ? '#bk-card' : '#booking').scrollIntoView({ behavior: RM ? 'auto' : 'smooth' });
+}
+/* стирание проходит сквозь скобки и дефисы, курсор остаётся на месте правки */
+let telWas = '';
+function editPhone(e) {
+  const el = F.phone, dig = s => s.replace(/\D/g, ''), v = el.value, end = el.selectionStart >= v.length, kind = e.inputType || '';
+  let d = dig(v), n = dig(v.slice(0, el.selectionStart)).length, next = v;
+  if (d && d === dig(telWas) && kind.startsWith('delete')) { // стёрли только скобку, пробел или дефис: убираем соседнюю цифру
+    const i = kind.endsWith('Forward') ? n : n - 1;
+    if (i > 0 && i < d.length) { d = d.slice(0, i) + d.slice(i + 1); n = i; next = d; }
+  }
+  el.value = telWas = maskPhone(next);
+  if (!end) { let p = 0; for (let k = 0; p < telWas.length && k < n; p++) if (/\d/.test(telWas[p])) k++; el.setSelectionRange(p, p); }
+  clearErr('phone'); drawSum();
 }
 function maskPhone(v) {
   let d = v.replace(/\D/g, '');
