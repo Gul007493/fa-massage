@@ -1252,17 +1252,38 @@ function renderHero() {
     c.font = geo.font; c.textBaseline = 'alphabetic'; c.fillText('F/A', geo.x, geo.y);
   }
   /* сугробы: находим верхние края прорези и один раз строим фигуры, при пролёте они только рисуются */
-  let caps = [];
+  let caps = [], hat = null;
   function findCaps() {
-    caps = []; if (!XMAS) return;
+    caps = []; hat = null; if (!XMAS) return;
     const w = mask.w, mh = mask.h, open = (i, j) => mask.d[(j * w + i) * 4 + 3] < 128, seen = new Set(), u = Math.max(5, Math.min(vw, vh * 1.4) * .011);
     for (let j = 2; j < mh - 2; j++) for (let i = 1; i < w - 1; i++) {
       if (!open(i, j) || open(i, j - 1) || seen.has(j * w + i)) continue;
       const run = [j]; seen.add(j * w + i); let y = j; // вправо по краю, пока он почти ровный
       for (let x = i + 1; x < w; x++) { let n = -1; for (const d of [0, -1, 1]) if (y + d > 0 && open(x, y + d) && !open(x, y + d - 1)) { n = y + d; break; }
         if (n < 0 || Math.abs(n - run[Math.max(0, run.length - 6)]) > 3) break; y = n; seen.add(y * w + x); run.push(y); }
-      if (run.length * 2 >= Math.max(8, u * 1.3)) caps.push(cap(run, i * 2, u));
+      if (run.length * 2 >= Math.max(8, u * 1.3)) {
+        caps.push(cap(run, i * 2, u));
+        if (i * 2 < geo.x + geo.f * .5 && (!hat || run[0] * 2 < hat.y - 8)) hat = { x: i * 2, y: run[0] * 2, L: run.length * 2 }; // верхняя перекладина F
+      }
     }
+  }
+  /* шапка Деда Мороза на букве F: рисунок в своих единицах, ширина опушки 100 */
+  const puff = (list, k) => { const p = new Path2D(); for (const [x, y, r] of list) { p.moveTo(x + r * k, y); p.arc(x, y, r * k, 0, 7); } return p; };
+  const FUR = Array.from({ length: 15 }, (_, i) => { const f = i / 14; return [-50 + f * 100, 1 - Math.sin(f * Math.PI) * 5 + (i % 2 ? 1.6 : -1.2), 9.2 + (i * 7 % 5) * .5]; });
+  const POM = [[76, -13, 9.5], [68.5, -16, 6], [71, -7, 6.5], [79, -6, 6.5], [83.5, -14, 6], [79, -20.5, 6], [71, -21, 5.5], [76, -8, 6], [73, -13, 7]];
+  const HAT = { body: new Path2D('M-47 0C-46 -38 -28 -68 4 -72C38 -76 66 -54 78 -18L68 -14C61 -29 52 -36 42 -36C46 -24 48 -12 47 0C20 -9 -20 -9 -47 0Z'),
+    fold: new Path2D('M42 -36C34 -43 22 -46 8 -45C22 -41 33 -35 38 -26C41 -18 43 -9 43 -1L47 0C48 -12 46 -24 42 -36Z'), crease: new Path2D('M-14 -62C-4 -52 8 -47 22 -46C10 -52 0 -58 -6 -66Z'),
+    shine: new Path2D('M-38 -14C-35 -38 -22 -56 -2 -63C-16 -50 -25 -34 -27 -13Z') };
+  function drawHat() {
+    const k = Math.min(hat.L * .64 / 100, (hat.y - 64) / 70); if (k < .3) return; g.save(); // верх шапки не заходит на строку меню
+    g.translate(hat.x + hat.L * .33, hat.y - 6 * k); g.rotate(-.15); g.scale(k, k * .9); g.lineJoin = 'round';
+    const lin = (x0, y0, x1, y1, ...c) => { const q = g.createLinearGradient(x0, y0, x1, y1); c.forEach((v, i) => q.addColorStop(i / (c.length - 1), v)); return q; };
+    const shade = p => { g.save(); g.translate(0, 3); g.strokeStyle = 'rgb(84 62 44 / .06)'; for (const w of [9, 6, 3]) { g.lineWidth = w; g.stroke(p); } g.restore(); };
+    shade(HAT.body); g.fillStyle = lin(-46, -40, 74, -20, '#C93A34', '#B92E2B', '#8F2022'); g.fill(HAT.body);
+    g.fillStyle = 'rgb(88 14 18 / .42)'; g.fill(HAT.fold); g.fillStyle = 'rgb(88 14 18 / .26)'; g.fill(HAT.crease); g.fillStyle = 'rgb(255 190 170 / .16)'; g.fill(HAT.shine);
+    for (const [list, y0, y1] of [[FUR, -13, 13], [POM, -27, 2]]) { const p = puff(list, 1); shade(p); g.fillStyle = lin(0, y0, 0, y1, '#FFFFFF', '#FBF8F3', '#D3CEC8'); g.fill(p);
+      g.globalAlpha *= .5; g.fillStyle = '#FFFFFF'; g.translate(-.8, -2.4); g.fill(puff(list, .6)); g.translate(.8, 2.4); g.globalAlpha /= .5; }
+    g.restore();
   }
   function cap(run, x0, u) {
     const n = run.length, L = n * 2, over = Math.min(u * .45, L * .22), hgt = Math.min(u * 1.45, L * .42 + 1.5), N = Math.max(14, Math.min(90, Math.round(L / u * 5))), pts = [];
@@ -1279,6 +1300,7 @@ function renderHero() {
     const a = 1 - cl(s, 2, 4.5); if (!caps.length || !a) return; // буква ушла за край экрана: снег растаял
     g.globalCompositeOperation = 'source-over'; g.globalAlpha = a; g.lineJoin = 'round'; g.strokeStyle = 'rgb(104 88 66 / .045)';
     for (const { p, gr, u } of caps) { g.translate(0, u * .32); for (const w of [1, .75, .5, .3, .15]) { g.lineWidth = u * w; g.stroke(p); } g.translate(0, -u * .32); g.fillStyle = gr; g.fill(p); }
+    if (hat) drawHat();
     g.globalAlpha = 1;
   }
   function measure() {
@@ -1288,8 +1310,9 @@ function renderHero() {
       const d = Math.min(2, devicePixelRatio || 1); k.width = Math.round(vw * d); k.height = Math.round(vh * d);
       const fs = phone ? innerWidth * .49 : Math.min(innerWidth * .41, vh * .74);
       geo = { font: '400 ' + fs + 'px "Yeseva One", Georgia, serif' }; g.setTransform(1, 0, 0, 1, 0, 0); g.font = geo.font;
-      const m = g.measureText('F/A'), wa = g.measureText('A').width, up = m.fontBoundingBoxAscent, box = up + m.fontBoundingBoxDescent, top = vh * (phone ? .15 : .11) + (fs * .95 - box) / 2;
-      geo.x = (vw - m.width) / 2; geo.y = top + up; geo.px = geo.x + m.width - wa * .28; geo.py = top + box * .62;
+      const m = g.measureText('F/A'), wa = g.measureText('A').width, up = m.fontBoundingBoxAscent, box = up + m.fontBoundingBoxDescent, top = vh * (phone ? .15 : .11) + (fs * .95 - box) / 2 + (XMAS && !mob && vh > 760 ? vh * .035 : 0); // место для шапки на F
+     
+      geo.f = g.measureText('F').width; geo.x = (vw - m.width) / 2; geo.y = top + up; geo.px = geo.x + m.width - wa * .28; geo.py = top + box * .62;
       const o = document.createElement('canvas'); o.width = Math.ceil(vw / 2); o.height = Math.ceil(vh / 2);
       const c = o.getContext('2d', { willReadFrequently: true }); c.scale(.5, .5); paint(c, 1); mask = { w: o.width, h: o.height, d: c.getImageData(0, 0, o.width, o.height).data }; findCaps();
       for (const ch of chars) { const r = ch.el.getBoundingClientRect(); ch.x = r.width ? r.left + r.width / 2 : -1; ch.y = r.top + r.height / 2; ch.on = null; }
