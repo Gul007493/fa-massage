@@ -362,6 +362,24 @@ button{background:none;border:0;cursor:pointer;text-align:inherit}
 .rv__main p{font:400 clamp(30px, 3.4vw, 50px)/1.1 var(--serif);text-wrap:pretty}
 .rv__by{margin-top:20px;font-size:15px;color:var(--fg-2)}
 .rv__by b{font-weight:600;color:var(--fg);margin-right:8px}
+/* видеоотзывы: на компьютере пять в ряд, на телефоне лента */
+.vr{min-width:0}
+.vr__head{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:clamp(18px, 2vw, 28px)}
+.vr__strip{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding-left:var(--pad);margin:0 calc(var(--pad) * -1);padding:0 var(--pad);scrollbar-width:none;overscroll-behavior-x:contain}
+.vr__strip::-webkit-scrollbar{display:none}
+.vr__strip.drag{cursor:grabbing;scroll-snap-type:none;user-select:none}
+.vr__strip li{flex:none;width:min(66vw, 270px);scroll-snap-align:start}
+.vr__v{position:relative;display:block;width:100%;aspect-ratio:9/16;overflow:hidden;color:var(--paper);background:var(--night)}
+.vr__v:focus-visible{outline-offset:-4px}
+.vr__v img{width:100%;height:100%;object-fit:cover;transition:transform 1.2s var(--ease)}
+.vr__v::after{content:"";position:absolute;inset:62% 0 0;background:linear-gradient(rgb(21 17 15 / 0), rgb(21 17 15 / .5) 45%, rgb(21 17 15 / .86))}
+.vr__b{position:absolute;z-index:1;left:14px;right:16px;bottom:14px;display:flex;align-items:center;justify-content:space-between}
+.vr__b i{width:52px;height:52px;border-radius:99px;display:grid;place-items:center;background:var(--gold);color:var(--on-gold);transition:background .35s,transform .5s var(--ease)}
+.vr__b span{font-size:16px;font-weight:500;font-variant-numeric:tabular-nums}
+.vr__b .ic,.vo__play .ic{width:28px;height:28px;fill:currentColor}
+@media (hover:hover){.vr__v:hover img{transform:scale(1.03)}.vr__v:hover i{background:var(--paper);transform:scale(1.06)}}
+@media (max-width:699px){.vr__head .navbtns{display:none}}
+@media (min-width:1000px){.vr{order:1;grid-column:1/-1}.vr__strip{display:grid;grid-template-columns:repeat(5, minmax(0, 1fr));gap:clamp(12px, 1.4vw, 20px);overflow:visible;margin:0;padding:0}.vr__strip li{width:auto}}
 .rv__bar{display:flex;justify-content:flex-end;margin-top:clamp(28px, 3.6vw, 52px);padding-bottom:16px;border-bottom:1px solid var(--line)}
 .rv__strip,.sl__strip{display:flex;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;overscroll-behavior-x:contain;cursor:grab}
 .rv__strip::-webkit-scrollbar,.sl__strip::-webkit-scrollbar{display:none}
@@ -500,6 +518,38 @@ fieldset{border:0;min-width:0}
 @keyframes lbin{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
 .lbx__bar{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:14px var(--pad) calc(14px + env(safe-area-inset-bottom))}
 .lbx__bar p{font:400 24px/1.1 var(--serif)}
+
+/* ══════════════ Просмотр видеоотзывов ══════════════ */
+.vo{border:0;padding:0;max-width:none;max-height:none;width:100%;height:100%;overflow:hidden;background:rgb(21 17 15 / .98);color:var(--paper);--vw:min(100vw - 2 * var(--pad), (100vh - 204px) * .5625);--vw:min(100vw - 2 * var(--pad), (100dvh - 204px - env(safe-area-inset-bottom, 0px)) * .5625)}
+.vo[open]{display:grid;grid-template-columns:1fr 52px 28px 52px 28px 52px 1fr;grid-template-rows:72px 1fr 48px 64px;justify-items:center;align-items:center;padding-bottom:env(safe-area-inset-bottom);animation:vofade .35s both}
+.vo::backdrop{background:none}
+@keyframes vofade{from{opacity:0}}
+.vo__count{grid-area:1/1/2/4;justify-self:start;padding-left:var(--pad);font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.vo__close{grid-area:1/6/2/8;justify-self:end;margin-right:var(--pad)}
+.vo__fig{grid-area:2/1/3/8;position:relative;width:var(--vw);aspect-ratio:9/16;touch-action:pan-y;background:var(--warm);transform-origin:0 0}
+.vo__fig video{width:100%;height:100%;object-fit:cover;cursor:pointer}
+.vo__bar{display:contents}
+.vo__seek{grid-area:3/1/4/8;width:var(--vw);min-width:min(270px, 100vw - 2 * var(--pad));display:flex;align-items:center;gap:14px;font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.vo__prev{grid-area:4/2}.vo__play{grid-area:4/4}.vo__next{grid-area:4/6}
+.vo__play{background:var(--gold);color:var(--on-gold);border-color:transparent}
+.vo input{-webkit-appearance:none;appearance:none;flex:1;min-width:0;height:44px;background:none;cursor:pointer;--p:0%}
+.vo input::-webkit-slider-runnable-track{height:3px;border-radius:9px;background:linear-gradient(90deg, var(--gold) var(--p), rgb(243 233 216 / .32) var(--p))}
+.vo input::-moz-range-track{height:3px;border-radius:9px;background:linear-gradient(90deg, var(--gold) var(--p), rgb(243 233 216 / .32) var(--p))}
+.vo input::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;margin-top:-6.5px;border-radius:99px;background:var(--gold)}
+.vo input::-moz-range-thumb{width:16px;height:16px;border:0;border-radius:99px;background:var(--gold)}
+.vo__wait{position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px;border-radius:99px;border:2px solid rgb(243 233 216 / .35);border-top-color:var(--paper);opacity:0;pointer-events:none;transition:opacity .25s}
+.vo.wait .vo__wait{opacity:1;transition-delay:.35s;animation:vospin .9s linear infinite}
+@keyframes vospin{to{rotate:1turn}}
+.vo__err{position:absolute;left:0;right:0;bottom:0;padding:14px 16px;background:rgb(21 17 15 / .9);font-size:15px;line-height:1.4}
+.vo__err:empty{display:none}
+@media (min-width:700px){
+  .vo{--vw:min(100vw - 2 * var(--pad) - 340px, (100vh - 172px) * .5625);--vw:min(100vw - 2 * var(--pad) - 340px, (100dvh - 172px - env(safe-area-inset-bottom, 0px)) * .5625)}
+  .vo[open]{grid-template-columns:1fr 52px auto 52px 1fr;grid-template-rows:72px 1fr 88px;column-gap:28px}
+  .vo__count{grid-area:1/1}.vo__close{grid-area:1/5}
+  .vo__prev{grid-area:2/2}.vo__fig{grid-area:2/3}.vo__next{grid-area:2/4}
+  .vo__bar{grid-area:3/3;display:flex;align-items:center;gap:16px;width:max(var(--vw), 300px)}
+  .vo__seek{flex:1;width:auto;min-width:0}
+}
 html.lock{overflow:hidden}
 </style>
 </head>
@@ -628,6 +678,10 @@ html.lock{overflow:hidden}
           <h2 class="h2" id="rv-h2"></h2>
           <p class="rv__score"><b id="rv-num"></b><span id="rv-note"></span></p>
         </div>
+        <div class="vr">
+          <div class="vr__head"><h3 class="h3" id="vr-h3"></h3><div class="navbtns" id="vr-nav"></div></div>
+          <ul class="vr__strip" id="vr-strip" aria-labelledby="vr-h3"></ul>
+        </div>
         <figure class="rv__main" id="rv-main"></figure>
       </div>
       <div class="rv__bar"><div class="navbtns" id="rv-nav"></div></div>
@@ -729,6 +783,18 @@ html.lock{overflow:hidden}
 </footer>
 
 <div class="mbar" id="mbar"></div>
+
+<dialog class="vo" id="vo" aria-label="Видеоотзыв">
+  <span class="vo__count" id="vo-count" aria-live="polite"></span>
+  <button class="rbtn vo__close" type="button" id="vo-close" aria-label="Закрыть видео"></button>
+  <button class="rbtn vo__prev" type="button" id="vo-prev" aria-label="Предыдущее видео"></button>
+  <div class="vo__fig" id="vo-fig"><video id="vo-video" playsinline preload="none" width="720" height="1280" disablepictureinpicture></video><span class="vo__wait" aria-hidden="true"></span><p class="vo__err" role="alert" id="vo-err"></p></div>
+  <button class="rbtn vo__next" type="button" id="vo-next" aria-label="Следующее видео"></button>
+  <div class="vo__bar">
+    <button class="rbtn vo__play" type="button" id="vo-play" autofocus></button>
+    <div class="vo__seek"><input type="range" id="vo-seek" min="0" max="1" step="any" value="0" aria-label="Перемотка"><span id="vo-time"></span></div>
+  </div>
+</dialog>
 
 <dialog class="lbx" id="lbx" aria-label="Просмотр фото">
   <div class="lbx__top"><span id="lbx-count"></span><button class="rbtn" id="lbx-close" aria-label="Закрыть"></button></div>
@@ -895,6 +961,15 @@ const CONFIG = {
 
   /* Фрагменты настоящих отзывов из 2ГИС, текст не менять */
   reviews: {
+    /* видеоотзывы: src без расширения (.mp4 ролик, .webp обложка), sec длительность в секундах */
+    videosTitle: 'Видеоотзывы',
+    videos: [
+      { src: 'video/otzyv-1-chaynik', sec: 17 },
+      { src: 'video/otzyv-2-strizhka', sec: 31 },
+      { src: 'video/otzyv-3-dvoe', sec: 29 },
+      { src: 'video/otzyv-4-palma', sec: 38 },
+      { src: 'video/otzyv-5-vyveska', sec: 47 }
+    ],
     title: 'Отзывы', rating: '5,0', note: '1394\u00a0оценки в\u00a02ГИС', all: 'Все отзывы в 2ГИС',
     items: [
       { name: 'Анна Вечканова', meta: 'июль 2026, «Моя хорошая», мастер Гаухар', text: 'За 2,5 часа получилось действительно полностью расслабиться и отключиться от всех мыслей' },
@@ -969,7 +1044,7 @@ const ICONS = {
   pin: 'M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21zM12 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z',
   clock: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7.5V12l3 2',
   insta: 'M7.5 3.5h9a4 4 0 0 1 4 4v9a4 4 0 0 1-4 4h-9a4 4 0 0 1-4-4v-9a4 4 0 0 1 4-4zM12 15.8a3.8 3.8 0 1 0 0-7.6 3.8 3.8 0 0 0 0 7.6zM16.9 7.1h.01',
-  left: 'M15 5l-7 7 7 7', right: 'M9 5l7 7-7 7', down: 'M6 9.5l6 6 6-6', close: 'M6 6l12 12M18 6L6 18'
+  left: 'M15 5l-7 7 7 7', right: 'M9 5l7 7-7 7', down: 'M6 9.5l6 6 6-6', close: 'M6 6l12 12M18 6L6 18', play: 'M9 6.2l9 5.8-9 5.800z', pause: 'M9 6.500v11M15 6.500v11'
 };
 function icon(name) {
   const s = document.createElementNS(SVGNS, 'svg');
@@ -1416,9 +1491,84 @@ function ribbon(strip, nav, name) {
   addEventListener('pointerup', end); addEventListener('pointercancel', end);
 }
 
+/* ── видеоотзывы: обложки и просмотр поверх страницы. Сам ролик грузится только по нажатию ── */
+const mmss = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+function renderVideos() {
+  const L = C.reviews.videos, strip = $('#vr-strip'), dlg = $('#vo'), v = $('#vo-video'), fig = $('#vo-fig'), playB = $('#vo-play'), seek = $('#vo-seek');
+  set('vr-h3', C.reviews.videosTitle);
+  strip.append(...L.map((p, i) => h('li', null, h('button', { class: 'vr__v', type: 'button', 'aria-label': 'Смотреть видеоотзыв ' + (i + 1) + ', ' + p.sec + ' сек', onclick: e => {
+    if (strip.classList.contains('drag') && strip.scrollWidth > strip.clientWidth + 4) return; // ленту тянули мышкой
+    open(i, e.currentTarget);
+  } }, pic({ src: p.src + '.webp', w: 720, h: 1280 }, null, { draggable: 'false' }), h('span', { class: 'vr__b' }, h('i', null, icon('play')), h('span', { text: mmss(p.sec) }))))));
+  ribbon(strip, $('#vr-nav'), 'видеоотзывы');
+
+  $('#vo-close').append(icon('close')); $('#vo-prev').append(icon('left')); $('#vo-next').append(icon('right'));
+  let cur = 0, opener = null, raf = 0, hold = false, live = false, leaving = false, sx = null, swiped = false;
+  const len = () => v.duration || L[cur].sec;
+  const wait = on => dlg.classList.toggle('wait', on);
+  function draw() {
+    const t = Math.min(v.currentTime, len());
+    if (!hold) { seek.max = len(); seek.value = t; }
+    seek.style.setProperty('--p', (hold ? +seek.value : t) / len() * 100 + '%');
+    const s = mmss(v.ended ? Math.round(len()) : t) + ' / ' + mmss(Math.round(len())); if ($('#vo-time').textContent !== s) { set('vo-time', s); seek.setAttribute('aria-valuetext', s); }
+  }
+  function loop() { draw(); raf = v.paused ? 0 : requestAnimationFrame(loop); }
+  function face() { const on = !v.paused; playB.replaceChildren(icon(on ? 'pause' : 'play')); playB.setAttribute('aria-label', on ? 'Пауза' : 'Смотреть'); if (on && !raf) loop(); if (!on) draw(); }
+  function play() { set('vo-err', ''); if (v.error) v.load(); const p = v.play(); if (p) p.catch(() => { if (v.paused) { wait(false); face(); } }); }
+  const toggle = () => { if (v.paused) play(); else v.pause(); };
+  function show(i) {
+    cur = (i + L.length) % L.length; const p = L[cur];
+    v.pause(); hold = false; v.poster = p.src + '.webp'; v.src = p.src + '.mp4'; v.muted = false; v.volume = 1;
+    set('vo-count', (cur + 1) + ' / ' + L.length); wait(true); play(); face();
+  }
+  function stop() { v.pause(); v.removeAttribute('src'); v.load(); wait(false); set('vo-err', ''); }
+  function open(i, el) {
+    opener = el; live = true; dlg.showModal(); document.documentElement.classList.add('lock'); show(i);
+    if (!leaving) history.pushState({ video: 1 }, ''); // кнопка «назад» закрывает видео, а не сайт
+    if (RM) return;
+    const a = el.getBoundingClientRect(), b = fig.getBoundingClientRect(); // кадр вырастает из нажатой обложки
+    fig.animate([{ transform: 'translate(' + (a.left - b.left) + 'px,' + (a.top - b.top) + 'px) scale(' + a.width / b.width + ')' }, { transform: 'none' }], { duration: 520, easing: 'cubic-bezier(.16, 1, .3, 1)' });
+  }
+  /* всё закрытие в одном месте: крестик, фон, Esc и «назад» приходят сюда */
+  function shut() {
+    if (!live) return; live = false;
+    stop(); if (dlg.open) dlg.close(); document.documentElement.classList.remove('lock');
+    if (opener) opener.focus({ preventScroll: true });
+    if (history.state && history.state.video && !leaving) { leaving = true; history.back(); }
+  }
+  dlg.addEventListener('cancel', e => { e.preventDefault(); shut(); }); dlg.addEventListener('close', () => { if (!dlg.open) shut(); });
+  addEventListener('popstate', () => {
+    if (leaving) { leaving = false; if (dlg.open) history.pushState({ video: 1 }, ''); return; }
+    shut();
+  });
+  ['play', 'pause', 'ended', 'loadedmetadata'].forEach(n => v.addEventListener(n, face));
+  v.addEventListener('waiting', () => wait(true));
+  ['playing', 'canplay', 'pause'].forEach(n => v.addEventListener(n, () => wait(false)));
+  v.addEventListener('seeked', draw);
+  v.addEventListener('error', () => { if (!v.getAttribute('src')) return; wait(false); face(); set('vo-err', 'Видео не загрузилось. Проверьте интернет и нажмите «плей» ещё раз.'); });
+  seek.addEventListener('input', () => { hold = true; v.currentTime = +seek.value; draw(); });
+  seek.addEventListener('change', () => { hold = false; });
+  playB.addEventListener('click', toggle);
+  $('#vo-prev').addEventListener('click', () => show(cur - 1)); $('#vo-next').addEventListener('click', () => show(cur + 1));
+  $('#vo-close').addEventListener('click', shut);
+  dlg.addEventListener('keydown', e => {
+    const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (!d) return;
+    e.preventDefault();
+    if (e.target === seek) { v.currentTime = Math.max(0, Math.min(len(), v.currentTime + d * 5)); draw(); } else show(cur + d);
+  });
+  fig.addEventListener('pointerdown', e => { sx = e.clientX; swiped = false; });
+  fig.addEventListener('pointercancel', () => { sx = null; });
+  fig.addEventListener('pointerup', e => { if (sx == null) return; const d = e.clientX - sx; sx = null; if (Math.abs(d) > 50) { swiped = true; show(cur + (d < 0 ? 1 : -1)); } });
+  dlg.addEventListener('click', e => {
+    if (e.target.closest('.vo__fig')) { if (!swiped) toggle(); swiped = false; return; }
+    if (!e.target.closest('button, .vo__seek, .vo__bar')) shut();
+  });
+  document.addEventListener('visibilitychange', () => { if (document.hidden && dlg.open) v.pause(); });
+}
+
 /* ── отзывы ── */
 function renderReviews() {
-  const R = C.reviews;
+  const R = C.reviews; renderVideos();
   set('rv-h2', R.title); set('rv-num', R.rating); set('rv-note', R.note);
   const quote = r => h('blockquote', { lang: r.lang || null }, h('p', { text: '«' + r.text + '»' }));
   const [first, ...rest] = R.items;
