@@ -520,11 +520,41 @@ button{background:none;border:0;cursor:pointer;text-align:inherit}
 .fld{display:grid;gap:6px;align-content:start;min-width:0}
 .fld[hidden]{display:none}
 .fld label,.fld__cap{font-size:14px;color:var(--fg-2)}
-.fld input,.fld select{width:100%;min-height:48px;background:transparent;border:0;border-bottom:1px solid rgb(30 23 17 / .5);border-radius:0;padding:8px 0;font-size:17px;appearance:none;-webkit-appearance:none}
-.fld select{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%231C1B13' stroke-width='1.5'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E") right 4px center/12px no-repeat;padding-right:28px;text-overflow:ellipsis}
-.fld input:focus,.fld select:focus{outline:none;border-bottom:2px solid var(--acc)}
+.fld input{width:100%;min-height:48px;background:transparent;border:0;border-bottom:1px solid rgb(30 23 17 / .5);border-radius:0;padding:8px 0;font-size:17px;appearance:none;-webkit-appearance:none}
+/* список программ: свой, потому что в системном нельзя выделить слово «акция» цветом */
+.svc{position:relative}
+.svc__btn{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:54px;padding:6px 0;border-bottom:1px solid rgb(30 23 17 / .5);text-align:left}
+.svc__btn[aria-expanded="true"]{border-bottom:2px solid var(--acc)}
+.svc__btn > span{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 12px;min-width:0;font:400 24px/1.2 var(--serif)}
+.svc__btn .none{color:var(--fg-2)}
+.svc__btn .ic{width:20px;height:20px;flex:none;transition:rotate .4s var(--ease)}
+.svc__btn[aria-expanded="true"] .ic{rotate:180deg}
+.svc__list{position:absolute;z-index:6;left:0;right:0;top:calc(100% + 8px);max-height:440px;overflow-y:auto;overscroll-behavior:contain;border:1px solid var(--gold);border-radius:4px;background:#FBF6EC;box-shadow:0 0 0 5px #FBF6EC,0 0 0 6px rgb(217 178 119 / .7),0 26px 50px rgb(30 23 17 / .3);outline:none;scrollbar-width:thin;scrollbar-color:var(--gold) transparent;animation:svcin .4s var(--ease) both}
+@keyframes svcin{from{opacity:0;transform:translateY(-10px)}}
+.svc.up .svc__list{top:auto;bottom:calc(100% + 8px)}
+.svc__list[hidden]{display:none}
+.rm .svc__list{animation:none}
+.svc__cap{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:14px;padding:16px 18px 8px;background:#FBF6EC;font:400 26px/1.1 var(--serif);color:var(--bronze)}
+.svc__cap::after{content:"";flex:1;height:1px;background:var(--gold)}
+.svc__cap.akc{color:#9A2A28;white-space:normal}
+.svc__cap.akc::after{background:#9A2A28;opacity:.5}
+.svc__o{display:grid;grid-template-columns:minmax(0, 1fr) auto;align-items:center;gap:0 16px;min-height:48px;padding:8px 18px;cursor:pointer;transition:background .25s}
+.svc__o > span:first-child{font:400 20px/1.2 var(--serif);transition:transform .35s var(--ease)}
+.svc__o.on{background:var(--panel)}
+.svc__o.on > span:first-child{transform:translateX(6px)}
+.svc__o[aria-selected="true"]{background:var(--ink);color:var(--paper)}
+.svc__p{display:flex;align-items:baseline;gap:10px;white-space:nowrap;font-size:14px;color:var(--fg-2)}
+.svc__p b{font:400 20px/1.2 var(--serif);color:var(--bronze)}
+.svc__p s{font:400 16px/1.2 var(--serif);text-decoration-thickness:1px}
+.svc__p.sale b{color:#9A2A28}
+.svc__o[aria-selected="true"] :is(.svc__p, .svc__p b){color:var(--gold)}
+.akc{color:#9A2A28;white-space:nowrap}
+.svc__btn .akc{font:700 17px/1.2 var(--sans)}
+@media (max-width:699px){.svc__o{min-height:58px;column-gap:12px}.svc__p{display:grid;grid-template-columns:1fr auto;justify-items:end;gap:1px 7px;font-size:13px;line-height:1.3}.svc__p b{order:-1;grid-column:1/-1}.svc__p:not(.sale){grid-template-columns:auto}.svc__p s{font-size:14px}}
+@media (max-width:389px){.svc__cap{padding:14px 12px 6px;font-size:22px}.svc__o{padding:8px 12px;column-gap:8px}.svc__o > span:first-child,.svc__p b{font-size:18px}.svc__o.on > span:first-child{transform:none}}
+.fld input:focus{outline:none;border-bottom:2px solid var(--acc)}
 .fld input::placeholder{color:var(--fg-2)}
-.fld.bad input,.fld.bad select{border-bottom:2px solid var(--acc)}
+.fld.bad input,.fld.bad .svc__btn{border-bottom:2px solid var(--acc)}
 .fld__err{font-size:14px;color:var(--acc);font-weight:500}
 .fld__err:empty{display:none}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
@@ -855,7 +885,10 @@ html.lock{overflow:hidden}
           <ol class="stp" id="bk-steps"></ol>
           <fieldset class="stp__pane" data-step="0"><legend class="stp__q">Что делаем?</legend>
             <div class="fld"><span class="fld__cap" id="l-event">Чего хочется</span><div class="pick" id="b-event" role="group" aria-labelledby="l-event"></div></div>
-            <div class="fld"><label for="b-service">Программа или массаж</label><select id="b-service" name="service" aria-describedby="e-service"></select><span class="fld__err" id="e-service" aria-live="polite"></span></div>
+            <div class="fld"><label id="l-service" for="svc-btn">Программа или массаж</label>
+              <div class="svc" id="svc"><button class="svc__btn" id="svc-btn" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="svc-list" aria-labelledby="l-service svc-now" aria-describedby="e-service"><span id="svc-now"></span></button>
+                <div class="svc__list" id="svc-list" role="listbox" tabindex="-1" aria-labelledby="l-service" hidden></div></div>
+              <select id="b-service" name="service" hidden></select><span class="fld__err" id="e-service" aria-live="polite"></span></div>
             <div class="fld" id="fld-mode" hidden><span class="fld__cap" id="l-mode"></span><div class="pick" id="b-mode" role="group" aria-labelledby="l-mode"></div></div>
             <div class="fld" id="fld-opt" hidden><span class="fld__cap" id="l-opt"></span><div class="pick" id="b-opt" role="group" aria-labelledby="l-opt"></div></div>
             <p class="bk__price" id="bk-price" aria-live="polite" hidden></p>
@@ -1972,7 +2005,8 @@ function renderBooking() {
   $('#bk-apnt').append('Или ', h('a', { class: 'link', href: C.contacts.apnt, ...ext, text: 'запишитесь через apnt.app' }));
   ['service', 'name', 'phone', 'site', 'date', 'time'].forEach(k => F[k] = $('#b-' + k));
   F.service.append(h('option', { value: '', text: 'Выберите программу' }), h('option', { value: 'consult', text: 'Не знаю, посоветуйте' }),
-    ...C.priceTabs.map(t => h('optgroup', { label: t.title }, ...t.items.map(it => h('option', { value: it.id, lang: it.kk ? 'kk' : null, text: it.name + (onSale(it) ? ' (акция)' : '') })))));
+    ...C.priceTabs.map(t => h('optgroup', { label: t.title }, ...t.items.map(it => h('option', { value: it.id, lang: it.kk ? 'kk' : null, text: it.name })))));
+  setupService();
   $('#b-event').append(...C.events.map(e => opt(e.id, e.label, () => { // настроение сразу подставляет программу
     if (B.event === e.id) { B.event = ''; return press($('#b-event'), ''); }
     Object.assign(B, { event: e.id, mode: e.mode, opt: 0 }); F.service.value = e.item; syncService(); clearErr('service'); })));
@@ -2002,11 +2036,59 @@ function pastSlots() {
   const now = localNow(), today = B.date === isoDay(now);
   [...F.time.children].forEach(b => { b.hidden = today && parseInt(b.dataset.v, 10) <= now.getUTCHours(); if (b.hidden && B.time === b.dataset.v) { B.time = ''; press(F.time, ''); } });
 }
+/* список программ. Выбор хранит скрытый select, остальная форма работает с ним */
+let drawService = () => {};
+function setupService() {
+  const box = $('#svc'), btn = $('#svc-btn'), list = $('#svc-list'), sel = F.service; let at = 0, typed = '', typedAt = 0;
+  /* справа время и цена за сеанс; если вариантов несколько, «от» самой низкой */
+  const cost = it => { const os = options(it, 'one'), o = [...os].sort((a, b) => a.price - b.price)[0]; if (!o) return null;
+    return h('span', { class: 'svc__p' + (o.old ? ' sale' : '') }, o.label, oldPrice(o), h('b', { text: (os.length > 1 ? 'от\u00a0' : '') + rub(o.price) })); };
+  const row = (v, text, kk, it) => h('div', { class: 'svc__o', role: 'option', id: 'svc-' + v, 'data-v': v, 'aria-selected': 'false' }, h('span', { lang: kk ? 'kk' : null, text }), it ? cost(it) : null);
+  const all = C.priceTabs.flatMap(g => g.items), sales = all.filter(onSale); // акции стоят первыми, а когда закончатся, сами вернутся в свои группы
+  const groups = [...(sales.length ? [{ title: saleNote(sales[0].sale), items: sales, akc: true }] : []), ...C.priceTabs.map(g => ({ title: g.title, items: g.items.filter(it => !onSale(it)) }))].filter(g => g.items.length);
+  list.append(...groups.map((g, i) => h('div', { role: 'group', 'aria-labelledby': 'svc-g' + i }, h('div', { class: 'svc__cap' + (g.akc ? ' akc' : ''), id: 'svc-g' + i, text: g.title }), ...g.items.map(it => row(it.id, it.name, it.kk, it)))), row('consult', 'Не знаю, посоветуйте'));
+  btn.append(icon('down'));
+  const rows = [...list.querySelectorAll('.svc__o')], isOpen = () => !list.hidden;
+  const mark = (i, move) => { rows[at].classList.remove('on'); at = Math.max(0, Math.min(rows.length - 1, i)); rows[at].classList.add('on'); list.setAttribute('aria-activedescendant', rows[at].id); if (move) show(at); };
+  /* заголовок группы прилипает сверху, строка не должна под него прятаться */
+  const show = i => { const r = rows[i].getBoundingClientRect(), l = list.getBoundingClientRect(), top = l.top + 54; if (r.top < top) list.scrollTop -= i ? top - r.top : 999; else if (r.bottom > l.bottom - 4) list.scrollTop += r.bottom - l.bottom + 4; };
+  drawService = () => {
+    const rec = curItem(), v = sel.value;
+    $('#svc-now').replaceChildren(h('span', { class: v ? null : 'none', lang: rec && rec.item.kk ? 'kk' : null, text: rec ? rec.item.name : v ? 'Не знаю, посоветуйте' : 'Выберите программу' }), ...(rec && onSale(rec.item) ? [h('b', { class: 'akc', text: 'акция' })] : []));
+    rows.forEach(r => r.setAttribute('aria-selected', String(r.dataset.v === v)));
+  };
+  function open() {
+    const r = btn.getBoundingClientRect(), up = r.top - $('#top-end').offsetHeight, down = innerHeight - r.bottom;
+    const over = down < 260 && up > down; box.classList.toggle('up', over);
+    list.style.maxHeight = Math.max(180, Math.min(440, (over ? up : down) - 24)) + 'px'; list.hidden = false; btn.setAttribute('aria-expanded', 'true');
+    const i = rows.findIndex(x => x.dataset.v === sel.value); mark(Math.max(0, i)); list.focus({ preventScroll: true });
+    list.scrollTop = i < 0 ? 0 : rows[i].getBoundingClientRect().top - list.getBoundingClientRect().top - list.clientHeight / 2 + 22;
+  }
+  function shut(back) { if (!isOpen()) return; list.hidden = true; btn.setAttribute('aria-expanded', 'false'); if (back) btn.focus({ preventScroll: true }); }
+  const take = i => { sel.value = rows[i].dataset.v; sel.dispatchEvent(new Event('change')); shut(true); };
+  btn.addEventListener('click', () => isOpen() ? shut(true) : open());
+  btn.addEventListener('keydown', e => { if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); open(); } });
+  list.addEventListener('click', e => { const o = e.target.closest('.svc__o'); if (o) take(rows.indexOf(o)); });
+  list.addEventListener('pointermove', e => { const o = e.pointerType === 'mouse' && e.target.closest('.svc__o'); if (o && o !== rows[at]) mark(rows.indexOf(o)); });
+  list.addEventListener('keydown', e => {
+    const to = { ArrowDown: at + 1, ArrowUp: at - 1, Home: 0, End: rows.length - 1, PageDown: at + 7, PageUp: at - 7 }[e.key];
+    if (to != null) { e.preventDefault(); mark(to, true); }
+    else if (e.key === 'Enter' || (e.key === ' ' && !typed)) { e.preventDefault(); take(at); }
+    else if (e.key === 'Escape') { e.preventDefault(); shut(true); }
+    else if (e.key === 'Tab') shut(true);
+    else if (e.key.length === 1 && !e.ctrlKey && !e.metaKey) { // первые буквы названия
+      e.preventDefault(); clearTimeout(typedAt); typed += e.key.toLowerCase(); typedAt = setTimeout(() => { typed = ''; }, 700);
+      const i = rows.findIndex(r => r.firstChild.textContent.toLowerCase().startsWith(typed)); if (i >= 0) mark(i, true);
+    }
+  });
+  document.addEventListener('pointerdown', e => { if (!box.contains(e.target)) shut(); });
+  list.addEventListener('focusout', e => { if (e.relatedTarget && !box.contains(e.relatedTarget)) shut(); });
+}
 /* после смены программы: режим, длительность или курс, заметка про врача */
 function syncService() {
   const rec = curItem(), modes = rec ? modesOf(rec.item) : [];
   if (!modes.includes(B.mode)) B.mode = 'one';
-  press($('#b-event'), B.event);
+  press($('#b-event'), B.event); drawService();
   $('#fld-mode').hidden = modes.length < 2;
   if (modes.length > 1) {
     set('l-mode', C.modes[rec.tab.modes].cap);
