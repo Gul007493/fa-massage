@@ -362,14 +362,32 @@ button{background:none;border:0;cursor:pointer;text-align:inherit}
 .rv__main p{font:400 clamp(30px, 3.4vw, 50px)/1.1 var(--serif);text-wrap:pretty}
 .rv__by{margin-top:20px;font-size:15px;color:var(--fg-2)}
 .rv__by b{font-weight:600;color:var(--fg);margin-right:8px}
-/* видеоотзывы: на компьютере пять в ряд, на телефоне лента */
+/* видеоотзывы: кнопка с веером обложек, по нажатию веер раскладывается: на компьютере пять в ряд, на телефоне лента */
+#reviews{overflow-x:clip} /* обложки вылетают из веера и не должны расширять экран телефона */
 .vr{min-width:0}
-.vr__head{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:clamp(18px, 2vw, 28px)}
-.vr__strip{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding-left:var(--pad);margin:0 calc(var(--pad) * -1);padding:0 var(--pad);scrollbar-width:none;overscroll-behavior-x:contain}
+.vr__head{display:flex;align-items:flex-end;justify-content:space-between;gap:24px}
+.vr__head h3{font:inherit}
+.vr__btn{--s:22px;--w:50px;--a:6deg;display:flex;align-items:center;height:76px;margin-top:26px;padding:0 12px 0 26px;-webkit-tap-highlight-color:transparent;border:1px solid color-mix(in srgb, var(--gold) 60%, transparent);border-radius:99px;background:var(--night);font:400 clamp(26px, 2.2vw, 32px)/1.1 var(--serif);white-space:nowrap;transition:background .4s,color .4s,border-color .4s}
+.vr__fan{display:flex;align-self:flex-end;margin:-40px 0 11px;padding:0 40px 0 12px;max-width:210px;transition:max-width .6s var(--ease),padding .6s var(--ease),opacity .25s}
+.vr__fan img{flex:none;width:var(--w);height:calc(var(--w) * 16 / 9);object-fit:cover;border-radius:3px;box-shadow:0 0 0 1.5px var(--night),0 6px 14px rgb(0 0 0 / .4);transform-origin:50% 130%;transform:rotate(calc((var(--i) - 2) * var(--a)));transition:transform .6s var(--ease)}
+.vr__fan img + img{margin-left:calc(var(--s) - var(--w))}
+.vr__btn .ic{width:52px;height:52px;padding:14px;margin-left:18px;border-radius:99px;background:var(--gold);color:var(--on-gold);transition:rotate .6s var(--ease)}
+.vr__btn[aria-expanded="true"] .ic{rotate:180deg}
+.vr__btn[aria-expanded="true"] .vr__fan{max-width:0;padding:0;opacity:0}
+@media (hover:hover){.vr__btn:hover{border-color:var(--gold)}.vr__btn:hover .vr__fan img{transform:rotate(calc((var(--i) - 2) * var(--a) * 1.3)) translateY(-4px)}}
+.vr:not(.open) .navbtns{visibility:hidden}
+.vr__body{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .75s var(--ease),visibility 0s .75s}
+.vr__body > div{min-height:0;min-width:0;overflow:hidden;margin:0 calc(var(--pad) * -1);padding:0 var(--pad);opacity:0;transition:opacity .3s}
+.vr.open .vr__body{grid-template-rows:1fr;visibility:visible;transition:grid-template-rows .75s var(--ease)}
+.vr.open .vr__body > div{opacity:1;transition:none}
+.vr.fly .vr__body > div,.vr.fly .vr__strip{overflow:visible}
+.vr.fly .vr__body{position:relative;z-index:2}
+.rm .vr__body,.rm .vr__fan{transition:none}
+.vr__strip{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding-left:var(--pad);margin:0 calc(var(--pad) * -1);padding:clamp(20px, 2vw, 28px) var(--pad) 0;scrollbar-width:none;overscroll-behavior-x:contain}
 .vr__strip::-webkit-scrollbar{display:none}
 .vr__strip.drag{cursor:grabbing;scroll-snap-type:none;user-select:none}
 .vr__strip li{flex:none;width:min(66vw, 270px);scroll-snap-align:start}
-.vr__v{position:relative;display:block;width:100%;aspect-ratio:9/16;overflow:hidden;color:var(--paper);background:var(--night)}
+.vr__v{-webkit-tap-highlight-color:transparent;position:relative;display:block;width:100%;aspect-ratio:9/16;overflow:hidden;color:var(--paper);background:var(--night)}
 .vr__v:focus-visible{outline-offset:-4px}
 .vr__v img{width:100%;height:100%;object-fit:cover;transition:transform 1.2s var(--ease)}
 .vr__v::after{content:"";position:absolute;inset:62% 0 0;background:linear-gradient(rgb(21 17 15 / 0), rgb(21 17 15 / .5) 45%, rgb(21 17 15 / .86))}
@@ -379,7 +397,10 @@ button{background:none;border:0;cursor:pointer;text-align:inherit}
 .vr__b .ic,.vo__play .ic{width:28px;height:28px;fill:currentColor}
 @media (hover:hover){.vr__v:hover img{transform:scale(1.03)}.vr__v:hover i{background:var(--paper);transform:scale(1.06)}}
 @media (max-width:699px){.vr__head .navbtns{display:none}}
-@media (min-width:1000px){.vr{order:1;grid-column:1/-1}.vr__strip{display:grid;grid-template-columns:repeat(5, minmax(0, 1fr));gap:clamp(12px, 1.4vw, 20px);overflow:visible;margin:0;padding:0}.vr__strip li{width:auto}}
+@media (min-width:1000px){.vr{order:1;grid-column:1/-1}.vr__strip{display:grid;grid-template-columns:repeat(5, minmax(0, 1fr));gap:clamp(12px, 1.4vw, 20px);overflow:visible;margin:0;padding:28px 0 0}.vr__strip li{width:auto}}
+@media (max-width:699px){.vr__btn{--s:13px;--w:42px;--a:5deg;height:68px;padding:0 10px 0 20px}.vr__fan{margin-bottom:12px;padding:0 22px 0 0}.vr__btn .ic{width:46px;height:46px;padding:12px;margin-left:12px}}
+@media (max-width:389px){.vr__btn{--w:38px;font-size:23px;padding-left:16px}.vr__fan{padding-right:18px}}
+@media (max-width:374px){.vr__btn{--w:38px;font-size:22px;padding-left:14px}.vr__fan{padding-right:12px}.vr__btn .ic{margin-left:8px}.vr__fan img:nth-child(n+4){display:none}.vr__fan img{transform:rotate(calc((var(--i) - 1) * var(--a)))}}
 .rv__bar{display:flex;justify-content:flex-end;margin-top:clamp(28px, 3.6vw, 52px);padding-bottom:16px;border-bottom:1px solid var(--line)}
 .rv__strip,.sl__strip{display:flex;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;overscroll-behavior-x:contain;cursor:grab}
 .rv__strip::-webkit-scrollbar,.sl__strip::-webkit-scrollbar{display:none}
@@ -678,9 +699,12 @@ html.lock{overflow:hidden}
           <h2 class="h2" id="rv-h2"></h2>
           <p class="rv__score"><b id="rv-num"></b><span id="rv-note"></span></p>
         </div>
-        <div class="vr">
-          <div class="vr__head"><h3 class="h3" id="vr-h3"></h3><div class="navbtns" id="vr-nav"></div></div>
-          <ul class="vr__strip" id="vr-strip" aria-labelledby="vr-h3"></ul>
+        <div class="vr" id="vr">
+          <div class="vr__head">
+            <h3><button class="vr__btn" type="button" id="vr-btn" aria-expanded="false" aria-controls="vr-body"><span class="vr__fan" id="vr-fan" aria-hidden="true"></span><span id="vr-h3"></span></button></h3>
+            <div class="navbtns" id="vr-nav"></div>
+          </div>
+          <div class="vr__body" id="vr-body" inert><div><ul class="vr__strip" id="vr-strip" aria-labelledby="vr-h3"></ul></div></div>
         </div>
         <figure class="rv__main" id="rv-main"></figure>
       </div>
@@ -1501,6 +1525,27 @@ function renderVideos() {
     open(i, e.currentTarget);
   } }, pic({ src: p.src + '.webp', w: 720, h: 1280 }, null, { draggable: 'false' }), h('span', { class: 'vr__b' }, h('i', null, icon('play')), h('span', { text: mmss(p.sec) }))))));
   ribbon(strip, $('#vr-nav'), 'видеоотзывы');
+
+  /* кнопка: обложки вылетают из веера на свои места */
+  const box = $('#vr'), btn = $('#vr-btn'), body = $('#vr-body'), fan = $('#vr-fan'); let landed = 0;
+  fan.append(...L.map((p, i) => pic({ src: p.src + '.webp', w: 720, h: 1280 }, null, { style: '--i:' + i }))); btn.append(icon('down'));
+  btn.addEventListener('click', () => {
+    const on = !box.classList.contains('open'), from = [...fan.children].map(e => e.getBoundingClientRect());
+    clearTimeout(landed); box.classList.remove('fly');
+    if (on) strip.scrollLeft = 0;
+    box.classList.toggle('open', on); btn.setAttribute('aria-expanded', String(on)); body.inert = !on;
+    if (!on) return;
+    if (!RM) {
+      box.classList.add('fly'); landed = setTimeout(() => box.classList.remove('fly'), 1000);
+      [...strip.children].forEach((li, i) => {
+        const a = from[i].width ? from[i] : from[2], b = li.getBoundingClientRect(); // на узком телефоне в веере три обложки
+        li.animate([{ transformOrigin: '0 0', transform: 'translate(' + (a.left - b.left) + 'px,' + (a.top - b.top) + 'px) scale(' + a.width / b.width + ')' }, { transformOrigin: '0 0', transform: 'none' }], { duration: 750, delay: i * 45, easing: 'cubic-bezier(.16, 1, .3, 1)', fill: 'backwards' });
+      });
+    }
+    /* если ряд не помещается ниже кнопки, подвинуть страницу, но кнопку оставить на виду */
+    const top = btn.getBoundingClientRect().top, need = body.getBoundingClientRect().top + strip.offsetHeight + (innerWidth < 1080 ? 92 : 24) - innerHeight;
+    const by = Math.min(need, top - $('#top-end').offsetHeight - 20); if (by > 0) scrollBy({ top: by, behavior: RM ? 'auto' : 'smooth' });
+  });
 
   $('#vo-close').append(icon('close')); $('#vo-prev').append(icon('left')); $('#vo-next').append(icon('right'));
   let cur = 0, opener = null, raf = 0, hold = false, live = false, leaving = false, sx = null, swiped = false;
