@@ -38,8 +38,8 @@
   --gold:#D9B277;    /* кнопки, цены и линии на тёмном */
   --on-gold:#1B150D; /* текст на золоте */
   --dawn:#F5EDDD;    /* светлый слой первого экрана, больше нигде */
-  --olive:#5E6340;   /* только на бумаге: цены и кнопки */
-  --ink:#1C1B13;     /* текст на светлом */
+  --bronze:#7D4F22;  /* только на светлом: цены, линии, меню при наведении */
+  --ink:#1E1711;     /* текст на светлом */
   --serif:'Oranienbaum', 'Manrope', Georgia, serif; /* знак ₸ берётся из Manrope: в Oranienbaum его нет */
   --sans:'Manrope', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
   --pad:clamp(20px, 4.5vw, 86px); --sec:clamp(64px, 8.2vw, 126px); --max:1560px;
@@ -50,7 +50,7 @@
   --btn:var(--gold); --btn-fg:var(--on-gold); --fill:var(--paper); --fill-fg:var(--on-gold); --panel:var(--warm);
 }
 /* светлые острова: прайс и форма */
-.on-paper{--bg:var(--paper);--fg:var(--ink);--fg-2:rgb(28 27 19 / .74);--line:rgb(28 27 19 / .2);--acc:#535838;--btn:var(--olive);--btn-fg:#FFF9EC;--fill:var(--ink);--fill-fg:var(--paper);--panel:rgb(94 99 64 / .13);background:var(--bg);color:var(--fg)}
+.on-paper{--bg:var(--paper);--fg:var(--ink);--fg-2:rgb(30 23 17 / .74);--line:rgb(30 23 17 / .2);--acc:var(--bronze);--btn:var(--gold);--btn-fg:var(--on-gold);--fill:var(--ink);--fill-fg:var(--paper);--panel:rgb(217 178 119 / .26);background:var(--bg);color:var(--fg)}
 *,*::before,*::after{box-sizing:border-box}
 *{margin:0;padding:0}
 html{-webkit-text-size-adjust:100%;background:var(--night);scrollbar-color:#6B5C45 var(--night);scrollbar-width:thin;scroll-padding-top:var(--bar-h)}
@@ -96,6 +96,23 @@ button{background:none;border:0;cursor:pointer;text-align:inherit}
 .rm .swap{animation:none}
 @keyframes swap{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 
+/* ══════════════ Новый год: работает, только пока скрипт ставит класс xmas (CONFIG.newYear) ══════════════ */
+.xmas .logo{transform:translateY(5px)}.xmas .logo svg{height:35px}
+.xmas .ft__logo{overflow:visible}
+.xmas #gift{position:relative}
+.snow{position:fixed;left:0;top:0;width:100%;height:100vh;height:100lvh;z-index:35;pointer-events:none;transition:opacity .5s}
+.snow.off{opacity:0}
+.t .ny{display:block;max-width:none;margin-bottom:10px;font:400 24px/1.2 var(--serif);color:#9A2A28;text-align:left;white-space:nowrap}
+@media (max-width:700px){.t .ny{font-size:21px}}
+@media (max-height:720px) and (min-width:701px){.t .ny{font-size:20px;margin-bottom:5px}}
+@media (max-height:520px) and (min-width:701px){.t .ny{font-size:17px;margin-bottom:3px}}
+.gar{position:absolute;left:0;right:0;top:0;height:74px;overflow:hidden;pointer-events:none}
+.gar svg{position:absolute;top:0;left:50%;translate:-50% 0;height:74px}
+.gar .on{animation:lamp 4.2s ease-in-out infinite}
+.gar .on:nth-child(3){animation-delay:-1.4s}.gar .on:nth-child(4){animation-delay:-2.8s}
+@keyframes lamp{0%,100%{opacity:1}50%{opacity:.12}}
+.rm .gar .on{animation:none}
+
 /* ══════════════ Шапка ══════════════ */
 .top__in,.top__end{position:fixed;z-index:40;top:0;height:var(--bar-h);display:flex;align-items:center}
 .top__in{left:0;right:0;padding:0 4.5vw;color:var(--paper);pointer-events:none}
@@ -114,12 +131,12 @@ button{background:none;border:0;cursor:pointer;text-align:inherit}
 @media (hover:hover){.logo:hover svg g.lp{rotate:7deg}}
 .nav{display:none;gap:clamp(18px, 2.2vw, 36px);position:absolute;left:50%;transform:translateX(-50%)}
 .nav a{--hl:var(--gold);position:relative;font:400 21px/1.3 var(--serif);letter-spacing:.015em;text-decoration:none;padding:9px 0;white-space:nowrap}
-.nav a.lu{--hl:var(--olive)}
+.nav a.lu{--hl:var(--bronze)}
 /* наведение: буквы по очереди перекатываются вверх, снизу приходят цветные, под словом чертится линия */
 .nav__w{display:block;overflow:hidden;white-space:pre}
 .nav .ch{position:relative;display:inline-block;transition:transform .5s var(--ease);transition-delay:calc(var(--i) * 18ms)}
 .nav .ch::after{content:attr(data-c);position:absolute;left:0;top:100%;color:var(--gold)}
-.nav .ch.lt::after{color:var(--olive)}
+.nav .ch.lt::after{color:var(--bronze)}
 .nav a::after{content:"";position:absolute;left:0;right:0;bottom:7px;height:1.5px;background:var(--hl);transform:scaleX(0);transform-origin:100% 50%;transition:transform .55s var(--ease)}
 @media (hover:hover){.nav a:hover .ch{transform:translateY(-100%)}.nav a:hover::after{transform:none;transform-origin:0 50%}}
 .nav a:focus-visible .ch{transform:translateY(-100%)}.nav a:focus-visible::after{transform:none;transform-origin:0 50%}
@@ -401,7 +418,7 @@ button{background:none;border:0;cursor:pointer;text-align:inherit}
 .fld{display:grid;gap:6px;align-content:start;min-width:0}
 .fld[hidden]{display:none}
 .fld label,.fld__cap{font-size:14px;color:var(--fg-2)}
-.fld input,.fld select{width:100%;min-height:48px;background:transparent;border:0;border-bottom:1px solid rgb(28 27 19 / .5);border-radius:0;padding:8px 0;font-size:17px;appearance:none;-webkit-appearance:none}
+.fld input,.fld select{width:100%;min-height:48px;background:transparent;border:0;border-bottom:1px solid rgb(30 23 17 / .5);border-radius:0;padding:8px 0;font-size:17px;appearance:none;-webkit-appearance:none}
 .fld select{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%231C1B13' stroke-width='1.5'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E") right 4px center/12px no-repeat;padding-right:28px;text-overflow:ellipsis}
 .fld input:focus,.fld select:focus{outline:none;border-bottom:2px solid var(--acc)}
 .fld input::placeholder{color:var(--fg-2)}
@@ -426,14 +443,14 @@ fieldset{border:0;min-width:0}
 .pick{display:flex;flex-wrap:wrap;gap:8px}
 .opt{min-height:44px;padding:8px 16px;border:1px solid var(--line);border-radius:99px;font-size:15px;line-height:1.25;transition:background .25s,color .25s,border-color .25s}
 .opt:hover{border-color:var(--fg)}
-.opt[aria-pressed="true"]{background:var(--olive);border-color:var(--olive);color:#FFF9EC}
+.opt[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
 .opt small{font-size:14px;margin-left:4px}
 .days{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain;-webkit-mask-image:linear-gradient(to right, #000 88%, transparent);mask-image:linear-gradient(to right, #000 88%, transparent);padding:3px 40px 3px 3px;margin:0 -3px}
 .days::-webkit-scrollbar{display:none}
 .day{flex:none;width:60px;min-height:74px;border:1px solid var(--line);border-radius:18px;display:grid;place-content:center;justify-items:center;gap:2px;font-size:13px;color:var(--fg-2)}
 .day b{font:400 27px/1 var(--serif);color:var(--fg)}
 .day:hover{border-color:var(--fg)}
-.day[aria-pressed="true"],.day[aria-pressed="true"] b{background:var(--olive);border-color:var(--olive);color:#FFF9EC}
+.day[aria-pressed="true"],.day[aria-pressed="true"] b{background:var(--ink);border-color:var(--ink);color:var(--paper)}
 .bk__price{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 16px;padding:14px 16px;background:var(--panel);font-size:15px}
 .bk__price b{font:400 28px/1.1 var(--serif);color:var(--acc)}
 .bk__doctor{font-size:15px;border:1px solid var(--acc);padding:12px 16px}
@@ -734,6 +751,14 @@ const CONFIG = {
     street: 'Женский спа\u2060-\u2060салон в\u00a0Караганде', rate: '5,0 в\u00a02ГИС, 1394\u00a0оценки',
     title: ['Здесь вас', 'никто', 'не\u00a0торопит'],
     text: 'Массаж, фитобочка, спа головы и\u00a0травяной чай после.'
+  },
+
+  /* новогоднее оформление: снег, шапка на логотипе, поздравление, гирлянда у сертификата.
+     Само выключается после даты until. Выключить раньше: on: false */
+  newYear: {
+    on: true, until: '2027-01-15', newYearDay: '2027-01-01',
+    before: 'С\u00a0наступающим 2027\u00a0годом!', after: 'С\u00a0Новым 2027\u00a0годом!',
+    gift: 'К\u00a0Новому году маме, сестре, подруге или себе.'
   },
 
   about: {
@@ -1070,6 +1095,7 @@ function renderHero() {
   const H = C.hero;
   $('#hero-h1').append(...H.title.map((t, i) => h('span', null, t + (i < H.title.length - 1 ? ' ' : ''))));
   set('hero-text', H.text); set('hero-street', H.street);
+  if (XMAS) $('#hero-street').prepend(h('span', { class: 'ny', text: NYTEXT }));
   $('#hero-info').append(H.text, h('br'), H.rate);
   $('#hero-actions').append(h('a', { class: 'btn btn--main', href: '#booking', text: 'Записаться' }), h('a', { class: 'btn btn--line', href: '#events', text: 'Программы' }));
 
@@ -1088,6 +1114,36 @@ function renderHero() {
     c.globalCompositeOperation = 'destination-out'; c.translate(geo.px, geo.py); c.scale(s, s); c.translate(-geo.px, -geo.py);
     c.font = geo.font; c.textBaseline = 'alphabetic'; c.fillText('F/A', geo.x, geo.y);
   }
+  /* сугробы: находим верхние края прорези и один раз строим фигуры, при пролёте они только рисуются */
+  let caps = [];
+  function findCaps() {
+    caps = []; if (!XMAS) return;
+    const w = mask.w, mh = mask.h, open = (i, j) => mask.d[(j * w + i) * 4 + 3] < 128, seen = new Set(), u = Math.max(5, Math.min(vw, vh * 1.4) * .011);
+    for (let j = 2; j < mh - 2; j++) for (let i = 1; i < w - 1; i++) {
+      if (!open(i, j) || open(i, j - 1) || seen.has(j * w + i)) continue;
+      const run = [j]; seen.add(j * w + i); let y = j; // вправо по краю, пока он почти ровный
+      for (let x = i + 1; x < w; x++) { let n = -1; for (const d of [0, -1, 1]) if (y + d > 0 && open(x, y + d) && !open(x, y + d - 1)) { n = y + d; break; }
+        if (n < 0 || Math.abs(n - run[Math.max(0, run.length - 6)]) > 3) break; y = n; seen.add(y * w + x); run.push(y); }
+      if (run.length * 2 >= Math.max(8, u * 1.3)) caps.push(cap(run, i * 2, u));
+    }
+  }
+  function cap(run, x0, u) {
+    const n = run.length, L = n * 2, over = Math.min(u * .45, L * .22), hgt = Math.min(u * 1.45, L * .42 + 1.5), N = Math.max(14, Math.min(90, Math.round(L / u * 5))), pts = [];
+    const edge = x => { const m = Math.max(0, Math.min(n - 1, Math.round((x - x0) / 2))); let a = 0, b = 0; for (let q = Math.max(0, m - 5); q <= Math.min(n - 1, m + 5); q++) { a += run[q] * 2; b++; } return a / b - 1; };
+    const at = f => x0 - over + (L + over * 2) * f, round = (f, k) => Math.pow(Math.max(0, 1 - Math.pow(Math.abs(2 * f - 1), k)), .5);
+    for (let q = 0; q <= N; q++) { const f = q / N, x = at(f); pts.push([x, edge(x) - hgt * round(f, 2.6) * (1 + .13 * Math.sin((x - x0) / u * .55 + x0))]); }
+    for (let q = N - 1; q > 0; q--) { const f = q / N, x = at(f), drip = L > u * 4 ? .75 * Math.pow(Math.max(0, Math.sin((x - x0) / u * .8 + x0)), 3) : 0; pts.push([x, edge(x) + u * (.22 + drip) * round(f, 4)]); }
+    const p = new Path2D(), mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; p.moveTo(...mid(pts[pts.length - 1], pts[0]));
+    pts.forEach((a, q) => p.quadraticCurveTo(...a, ...mid(a, pts[(q + 1) % pts.length]))); p.closePath();
+    const ys = pts.map(a => a[1]), gr = g.createLinearGradient(0, Math.min(...ys), 0, Math.max(...ys)); gr.addColorStop(0, '#FFFFFF'); gr.addColorStop(.55, '#FDFCFA'); gr.addColorStop(1, '#CFD6DC');
+    return { p, gr, u };
+  }
+  function drawCaps(s) {
+    const a = 1 - cl(s, 2, 4.5); if (!caps.length || !a) return; // буква ушла за край экрана: снег растаял
+    g.globalCompositeOperation = 'source-over'; g.globalAlpha = a; g.lineJoin = 'round'; g.strokeStyle = 'rgb(104 88 66 / .045)';
+    for (const { p, gr, u } of caps) { g.translate(0, u * .32); for (const w of [1, .75, .5, .3, .15]) { g.lineWidth = u * w; g.stroke(p); } g.translate(0, -u * .32); g.fillStyle = gr; g.fill(p); }
+    g.globalAlpha = 1;
+  }
   function measure() {
     mob = matchMedia('(max-width:700px), (max-aspect-ratio:4/5)').matches; const phone = innerWidth <= 700;
     vw = st.clientWidth; vh = st.clientHeight; total = Math.max(1, hero.offsetHeight - vh);
@@ -1098,7 +1154,7 @@ function renderHero() {
       const m = g.measureText('F/A'), wa = g.measureText('A').width, up = m.fontBoundingBoxAscent, box = up + m.fontBoundingBoxDescent, top = vh * (phone ? .15 : .11) + (fs * .95 - box) / 2;
       geo.x = (vw - m.width) / 2; geo.y = top + up; geo.px = geo.x + m.width - wa * .28; geo.py = top + box * .62;
       const o = document.createElement('canvas'); o.width = Math.ceil(vw / 2); o.height = Math.ceil(vh / 2);
-      const c = o.getContext('2d', { willReadFrequently: true }); c.scale(.5, .5); paint(c, 1); mask = { w: o.width, h: o.height, d: c.getImageData(0, 0, o.width, o.height).data };
+      const c = o.getContext('2d', { willReadFrequently: true }); c.scale(.5, .5); paint(c, 1); mask = { w: o.width, h: o.height, d: c.getImageData(0, 0, o.width, o.height).data }; findCaps();
       for (const ch of chars) { const r = ch.el.getBoundingClientRect(); ch.x = r.width ? r.left + r.width / 2 : -1; ch.y = r.top + r.height / 2; ch.on = null; }
     }
     last = -1; frame();
@@ -1113,7 +1169,7 @@ function renderHero() {
     if (RM) return;
     const p = cl(y, 0, total); if (p === last) return; last = p;
     const z = cl(p, 0, .75), s = Math.exp(z * z * 3.6), gone = p >= .78;
-    if (!gone) { const d = k.width / vw; g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, vw, vh); paint(g, s); }
+    if (!gone) { const d = k.width / vw; g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, vw, vh); paint(g, s); drawCaps(s); }
     k.style.opacity = 1 - cl(p, .6, .78); k.style.visibility = gone ? 'hidden' : 'visible';
     for (const ch of chars) if (ch.x >= 0) { const on = p < .69 && onPaper(ch.x, ch.y, s); if (on !== ch.on) { ch.on = on; ch.el.classList.toggle('lt', on); const l = ch.el.closest('.nav a'); if (l) l.classList.toggle('lu', on); } }
     t.style.opacity = 1 - cl(p, 0, .16); inn.style.opacity = 1 - cl(p, .18, .45); inn.style.visibility = p >= .45 ? 'hidden' : 'visible';
@@ -1333,10 +1389,55 @@ function renderReviews() {
   $('#rv-all').append(h('a', { class: 'btn btn--line', href: C.contacts.gisReviews, ...ext, text: R.all }));
 }
 
+/* ── Новый год: всё добавляется отсюда, после даты until на странице нет ничего лишнего ── */
+const NY = CONFIG.newYear, TODAY = new Date(Date.now() + 5 * 36e5).toISOString().slice(0, 10); // дата в Караганде
+const XMAS = !!(NY && NY.on && TODAY <= NY.until), NYTEXT = XMAS ? (TODAY < NY.newYearDay ? NY.before : NY.after) : '';
+function renderNewYear() {
+  if (!XMAS) return;
+  const root = document.documentElement; root.classList.add('xmas');
+  /* шапка на логотипах */
+  const hat = m => '<g aria-hidden="true" transform="' + m + '"><path fill="#A92C2A" d="M5 6C6-20 22-43 47-42C71-41 87-25 91-4C82-14 73-17 65-14C69-7 70 0 68 7Z"/><path fill="#7F1D1E" opacity=".6" d="M65-14C69-7 70 0 68 7L55 7C57-6 53-19 44-28C53-26 60-21 65-14Z"/><rect x="-2" y="-1" width="76" height="17" rx="8.500" fill="#FFFDF8" stroke="#B79F78" stroke-width="2.400"/><circle cx="91" cy="2" r="10.500" fill="#FFFDF8" stroke="#B79F78" stroke-width="2.400"/></g>';
+  $('.logo svg').insertAdjacentHTML('beforeend', hat('translate(-3 8) rotate(-10) scale(.98)'));
+  $('.ft__logo').insertAdjacentHTML('beforeend', hat('translate(-1 7) rotate(-10) scale(.8)'));
+  /* гирлянда над сертификатом: провод с лампами и три слоя света, которые мигают по очереди */
+  const gar = h('div', { class: 'gar', 'aria-hidden': 'true' }), step = 192, gw = step * 2 * Math.ceil(Math.max(innerWidth, screen.width) / step / 2), dip = x => 6 + 32 * (1 - Math.pow((x % step) / (step / 2) - 1, 2));
+  const col = ['#F2C879', '#D9574C', '#F7E9C8', '#8FA35E'], lit = ['', '', '']; let wire = 'M0 6', bulbs = '';
+  for (let x = 8; x <= gw; x += 8) wire += 'L' + x + ' ' + dip(x).toFixed(1);
+  for (let x = 24, n = 0; x < gw; x += 48, n++) { const c = n % 4, m = 'transform="translate(' + x + ' ' + dip(x).toFixed(1) + ')"', b = '<path d="M-3 5C-7 10-6 18 0 21C6 18 7 10 3 5Z" fill="' + col[c] + '"';
+    bulbs += '<g ' + m + '>' + b + ' opacity=".4"/><rect x="-3" y="-1" width="6" height="7" rx="1.500" fill="#6B5C45"/></g>'; lit[n % 3] += '<g ' + m + '><circle cy="13" r="19" fill="url(#lamp' + c + ')"/>' + b + '/></g>'; }
+  const layer = (s, k) => '<svg' + k + ' width="' + gw + '" height="74" viewBox="0 0 ' + gw + ' 74">' + s + '</svg>';
+  gar.innerHTML = layer('<defs>' + col.map((c, i) => '<radialGradient id="lamp' + i + '"><stop offset="0" stop-color="' + c + '" stop-opacity=".55"/><stop offset="1" stop-color="' + c + '" stop-opacity="0"/></radialGradient>').join('') + '</defs><path d="' + wire + '" fill="none" stroke="#6B5C45" stroke-width="1.600"/>' + bulbs, '') + lit.map(s => layer(s, ' class="on"')).join('');
+  $('#gift').prepend(gar);
+  if (RM) return;
+  /* снег: холст поверх страницы, клики проходят насквозь. Возле цен и формы записи снега нет, и холст не работает */
+  const cv = h('canvas', { class: 'snow', 'aria-hidden': 'true' }), x = cv.getContext('2d'); document.body.append(cv);
+  let W = 0, H = 0, fl = [], raf = 0, t0 = 0, top = scrollY, sy = top, low = top > innerHeight * 1.5 ? 1 : 0, stop = 0; const near = new Set();
+  const spr = document.createElement('canvas'); spr.width = spr.height = 32; const q = spr.getContext('2d');
+  const blob = (cy, r, c) => { const gr = q.createRadialGradient(16, cy, 0, 16, cy, r); gr.addColorStop(0, 'rgb(' + c + ' / 1)'); gr.addColorStop(.5, 'rgb(' + c + ' / .9)'); gr.addColorStop(1, 'rgb(' + c + ' / 0)'); q.fillStyle = gr; q.fillRect(0, 0, 32, 32); };
+  q.globalAlpha = .26; blob(18.5, 13.5, '120 96 62'); q.globalAlpha = 1; blob(14.5, 11.5, '255 255 255'); // мягкая тень снизу, чтобы снег был виден на светлом
+  const size = () => { const w = innerWidth, hh = cv.clientHeight; if (w === W && hh === H) return; // адресная строка телефона холст не трогает
+    W = w; H = hh; const d = W <= 700 ? 1 : Math.min(1.5, devicePixelRatio || 1); cv.width = W * d; cv.height = H * d; x.setTransform(d, 0, 0, d, 0, 0);
+    const n = Math.round(Math.min(90, Math.max(30, W * H / 14000)));
+    while (fl.length < n) { const z = Math.random(); fl.push({ x: Math.random() * W, y: Math.random() * H, z, r: 2.4 + z * z * 6.6, v: 16 + z * 36, a: Math.random() * 6.3, w: .3 + Math.random() * .6 }); } fl.length = n; };
+  const tick = t => { raf = requestAnimationFrame(tick); if (t - t0 < 10) return; // на быстрых экранах хватает каждого второго кадра
+    const dt = Math.min(.05, (t - t0) / 1000), ds = Math.max(-H, Math.min(H, top - sy)); t0 = t; sy = top;
+    low += ((top > H * 1.5 ? 1 : 0) - low) * Math.min(1, dt * 3); x.clearRect(0, 0, W, H);
+    for (const f of fl) { f.a += dt * f.w; f.y += f.v * dt - ds * (.1 + f.z * .25); f.x += Math.sin(f.a) * (6 + f.z * 12) * dt;
+      if (f.y > H + 10) { f.y = -10; f.x = Math.random() * W; } else if (f.y < -12) f.y = H + 8;
+      if (f.x > W + 10) f.x = -10; else if (f.x < -10) f.x = W + 10;
+      const a = (.5 + f.z * .5) * (f.z > .55 ? 1 - low : 1 - low * .45) * Math.min(1, Math.max(.12, (H * .94 - f.y) / (H * .24))); // внизу экрана, где текст, снег тает; дальше по странице остаются только мелкие снежинки
+      if (a > .02) { x.globalAlpha = a; x.drawImage(spr, f.x - f.r, f.y - f.r, f.r * 2, f.r * 2); } } };
+  const run = () => { clearTimeout(stop); const off = near.size > 0; cv.classList.toggle('off', off);
+    if (document.hidden) { cancelAnimationFrame(raf); raf = 0; } else if (off) stop = setTimeout(() => { cancelAnimationFrame(raf); raf = 0; }, 550); else if (!raf) { t0 = performance.now(); sy = top; raf = requestAnimationFrame(tick); } };
+  addEventListener('scroll', () => { top = Math.max(0, scrollY); }, { passive: true });
+  size(); addEventListener('resize', size); document.addEventListener('visibilitychange', run);
+  const io = new IntersectionObserver(es => { es.forEach(e => e.isIntersecting ? near.add(e.target) : near.delete(e.target)); run(); }); ['#events', '#prices', '#booking'].forEach(i => io.observe($(i)));
+}
+
 /* ── сертификат ── */
 function renderGift() {
   const S = C.gift;
-  set('gf-h2', S.title); set('gf-lead', S.lead);
+  set('gf-h2', S.title); set('gf-lead', XMAS ? C.newYear.gift : S.lead);
   $('#gf-photo').append(pic(S.photo));
   $('#gf-list').append(...S.items.map(c => h('li', { class: 'gf__item' }, h('h3', { class: 'h3', text: c.title }), mixed(h('p'), c.text))));
   $('#gf-actions').append(waBtn(S.button, 'btn btn--main', S.waText));
@@ -1521,7 +1622,7 @@ function renderFooter() {
 }
 
 /* ── запуск: форма первой, на неё ссылаются остальные блоки ── */
-[renderBooking, renderAbout, renderEvents, renderPrices, renderMain, renderWorks, renderReviews, renderGift, renderSalon, renderVisit, renderFooter, renderChrome, renderHero].forEach(fn => {
+[renderBooking, renderAbout, renderEvents, renderPrices, renderMain, renderWorks, renderReviews, renderGift, renderSalon, renderVisit, renderFooter, renderChrome, renderNewYear, renderHero].forEach(fn => {
   try { fn(); } catch (e) { console.error(fn.name, e); }
 });
 </script>
