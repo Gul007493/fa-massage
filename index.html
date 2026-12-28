@@ -419,7 +419,7 @@ button{background:none;border:0;cursor:pointer;text-align:inherit}
 .vr__strip::-webkit-scrollbar{display:none}
 .vr__strip.drag{cursor:grabbing;scroll-snap-type:none;user-select:none}
 .vr__strip li{flex:none;width:min(66vw, 270px);scroll-snap-align:start}
-.vr__v{-webkit-tap-highlight-color:transparent;position:relative;display:block;width:100%;aspect-ratio:9/16;overflow:hidden;color:var(--paper);background:var(--night)}
+.vr__v{-webkit-tap-highlight-color:transparent;position:relative;display:block;width:100%;aspect-ratio:9/16;overflow:hidden;color:var(--paper);background:var(--night) center/cover}
 .vr__v:focus-visible{outline-offset:-4px}
 .vr__v img{width:100%;height:100%;object-fit:cover;transition:transform 1.2s var(--ease)}
 .vr__v::after{content:"";position:absolute;inset:62% 0 0;background:linear-gradient(rgb(21 17 15 / 0), rgb(21 17 15 / .5) 45%, rgb(21 17 15 / .86))}
@@ -547,8 +547,15 @@ fieldset{border:0;min-width:0}
 .opt:hover{border-color:var(--fg)}
 .opt[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
 .opt small{font-size:14px;margin-left:4px}
-.days{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain;-webkit-mask-image:linear-gradient(to right, #000 88%, transparent);mask-image:linear-gradient(to right, #000 88%, transparent);padding:3px 40px 3px 3px;margin:0 -3px}
+.days{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain;-webkit-mask-image:linear-gradient(to right, #000 88%, transparent);mask-image:linear-gradient(to right, #000 88%, transparent);padding:3px;margin:0 -3px}
 .days::-webkit-scrollbar{display:none}
+.days.past{-webkit-mask-image:linear-gradient(to right, transparent, #000 9%, #000 88%, transparent);mask-image:linear-gradient(to right, transparent, #000 9%, #000 88%, transparent)}
+.days.past.last{-webkit-mask-image:linear-gradient(to right, transparent, #000 9%);mask-image:linear-gradient(to right, transparent, #000 9%)}
+.days.drag{cursor:grabbing;user-select:none}
+.fld--days{display:grid;grid-template-columns:minmax(0, 1fr) auto;align-items:end}
+.fld--days .days,.fld--days .fld__err{grid-column:1/-1}
+.fld--days .navbtns{grid-area:1/2;gap:8px}
+.fld--days .rbtn{width:44px;height:44px}
 .day{flex:none;width:60px;min-height:74px;border:1px solid var(--line);border-radius:18px;display:grid;place-content:center;justify-items:center;gap:2px;font-size:13px;color:var(--fg-2)}
 .day b{font:400 27px/1 var(--serif);color:var(--fg)}
 .day:hover{border-color:var(--fg)}
@@ -855,7 +862,7 @@ html.lock{overflow:hidden}
             <p class="bk__doctor" id="bk-doctor" hidden></p>
           </fieldset>
           <fieldset class="stp__pane" data-step="1" hidden><legend class="stp__q">Когда вам удобно?</legend>
-            <div class="fld"><span class="fld__cap" id="l-date">День</span><div class="days" id="b-date" role="group" aria-labelledby="l-date"></div><span class="fld__err" id="e-date" aria-live="polite"></span></div>
+            <div class="fld fld--days"><span class="fld__cap" id="l-date">День</span><div class="days" id="b-date" role="group" aria-labelledby="l-date"></div><div class="navbtns" id="b-date-nav"></div><span class="fld__err" id="e-date" aria-live="polite"></span></div>
             <div class="fld"><span class="fld__cap" id="l-time">Время</span><div class="pick" id="b-time" role="group" aria-labelledby="l-time"></div><span class="fld__err" id="e-time" aria-live="polite"></span></div>
             <div class="fld"><span class="fld__cap" id="l-master">Мастер, если есть любимый</span><div class="pick" id="b-master" role="group" aria-labelledby="l-master"></div></div>
           </fieldset>
@@ -1727,7 +1734,7 @@ function ribbon(strip, nav, name) {
   const prev = h('button', { class: 'rbtn', type: 'button', 'aria-label': 'Назад: ' + name, onclick: () => step(-1) }, icon('left'));
   const next = h('button', { class: 'rbtn', type: 'button', 'aria-label': 'Вперёд: ' + name, onclick: () => step(1) }, icon('right'));
   nav.append(prev, next);
-  const fit = () => { prev.disabled = strip.scrollLeft < 8; next.disabled = strip.scrollLeft + strip.clientWidth > strip.scrollWidth - 8; nav.hidden = strip.scrollWidth <= strip.clientWidth + 4; };
+  const fit = () => { prev.disabled = strip.scrollLeft < 8; next.disabled = strip.scrollLeft + strip.clientWidth > strip.scrollWidth - 8; nav.hidden = strip.scrollWidth <= strip.clientWidth + 4; strip.classList.toggle('past', !prev.disabled); strip.classList.toggle('last', next.disabled); };
   strip.addEventListener('scroll', fit, { passive: true }); addEventListener('resize', fit); requestAnimationFrame(fit);
   let from = null;
   strip.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' && e.button === 0) from = { x: e.clientX, left: strip.scrollLeft }; });
@@ -1741,7 +1748,7 @@ const mmss = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart
 function renderVideos() {
   const L = C.reviews.videos, strip = $('#vr-strip'), dlg = $('#vo'), v = $('#vo-video'), fig = $('#vo-fig'), playB = $('#vo-play'), seek = $('#vo-seek');
   set('vr-h3', C.reviews.videosTitle);
-  strip.append(...L.map((p, i) => h('li', null, h('button', { class: 'vr__v', type: 'button', 'aria-label': 'Смотреть видеоотзыв ' + (i + 1) + ', ' + p.sec + ' сек', onclick: e => {
+  strip.append(...L.map((p, i) => h('li', null, h('button', { class: 'vr__v', type: 'button', style: 'background-image:url(' + p.src + '-160.webp)', 'aria-label': 'Смотреть видеоотзыв ' + (i + 1) + ', ' + p.sec + ' сек', onclick: e => {
     if (strip.classList.contains('drag') && strip.scrollWidth > strip.clientWidth + 4) return; // ленту тянули мышкой
     open(i, e.currentTarget);
   } }, pic({ src: p.src + '.webp', w: 720, h: 1280 }, null, { draggable: 'false' }), h('span', { class: 'vr__b' }, h('i', null, icon('play')), h('span', { text: mmss(p.sec) }))))));
@@ -1749,7 +1756,11 @@ function renderVideos() {
 
   /* кнопка: обложки вылетают из веера на свои места */
   const box = $('#vr'), btn = $('#vr-btn'), body = $('#vr-body'), fan = $('#vr-fan'); let landed = 0;
-  fan.append(...L.map((p, i) => pic({ src: p.src + '.webp', w: 720, h: 1280 }, null, { style: '--i:' + i }))); btn.append(icon('down'));
+  /* маленькие копии видны сразу, чёткие ложатся поверх. И те и другие грузим заранее, пока сеть не заняли ролики */
+  fan.append(...L.map((p, i) => pic({ src: p.src + '-160.webp', w: 160, h: 284 }, null, { style: '--i:' + i }))); btn.append(icon('down'));
+  const small = () => fan.querySelectorAll('img').forEach(i => { i.loading = 'eager'; });
+  if (document.readyState === 'complete') small(); else addEventListener('load', small, { once: true });
+  addEventListener('scroll', () => strip.querySelectorAll('img').forEach(i => { i.loading = 'eager'; }), { once: true, passive: true });
   /* положение на экране: центр, ширина, наклон. Одинаково для веера и для обложек, даже посреди полёта */
   const pose = e => { const r = e.getBoundingClientRect(), m = new DOMMatrix(getComputedStyle(e).transform); return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: e.offsetWidth * Math.hypot(m.a, m.b), a: Math.atan2(m.b, m.a) }; };
   const shift = (p, b) => 'translate(' + (p.x - b.x) + 'px,' + (p.y - b.y) + 'px) rotate(' + p.a + 'rad) scale(' + p.w / b.w + ')';
@@ -1961,15 +1972,16 @@ function renderBooking() {
   $('#bk-apnt').append('Или ', h('a', { class: 'link', href: C.contacts.apnt, ...ext, text: 'запишитесь через apnt.app' }));
   ['service', 'name', 'phone', 'site', 'date', 'time'].forEach(k => F[k] = $('#b-' + k));
   F.service.append(h('option', { value: '', text: 'Выберите программу' }), h('option', { value: 'consult', text: 'Не знаю, посоветуйте' }),
-    ...C.priceTabs.map(t => h('optgroup', { label: t.title }, ...t.items.map(it => h('option', { value: it.id, lang: it.kk ? 'kk' : null, text: it.name })))));
+    ...C.priceTabs.map(t => h('optgroup', { label: t.title }, ...t.items.map(it => h('option', { value: it.id, lang: it.kk ? 'kk' : null, text: it.name + (onSale(it) ? ' (акция)' : '') })))));
   $('#b-event').append(...C.events.map(e => opt(e.id, e.label, () => { // настроение сразу подставляет программу
     if (B.event === e.id) { B.event = ''; return press($('#b-event'), ''); }
     Object.assign(B, { event: e.id, mode: e.mode, opt: 0 }); F.service.value = e.item; syncService(); clearErr('service'); })));
   $('#bk-steps').append(...STEPS.map((s, i) => h('li', null, h('button', { type: 'button', text: s, onclick: () => { if (i < step) toStep(i, true); else if (i > step) next(); } }))));
   const now = localNow(), first = now.getUTCHours() >= C.hoursTo ? 1 : 0; // после последнего часа запись с завтра
-  const days = Array.from({ length: 14 }, (_, i) => new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + i + first)));
-  F.date.append(...days.map(d => h('button', { class: 'day', type: 'button', 'data-v': isoDay(d), 'aria-pressed': 'false', 'aria-label': fmtDate(isoDay(d)), onclick: () => { B.date = isoDay(d); press(F.date, B.date); clearErr('date'); pastSlots(); } },
+  const days = Array.from({ length: 21 }, (_, i) => new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + i + first)));
+  F.date.append(...days.map(d => h('button', { class: 'day', type: 'button', 'data-v': isoDay(d), 'aria-pressed': 'false', 'aria-label': fmtDate(isoDay(d)), onclick: () => { if (F.date.classList.contains('drag')) return; B.date = isoDay(d); press(F.date, B.date); clearErr('date'); pastSlots(); } },
     WD[d.getUTCDay()], h('b', { text: d.getUTCDate() }), MONTHS[d.getUTCMonth()])));
+  ribbon(F.date, $('#b-date-nav'), 'дни');
   for (let k = C.hoursFrom; k <= C.hoursTo; k++) { const t = String(k).padStart(2, '0') + ':00'; F.time.append(opt(t, t, () => { B.time = t; press(F.time, t); clearErr('time'); })); }
   $('#b-master').append(opt('', 'Любой', () => { B.master = ''; press($('#b-master'), ''); }), ...C.masters.map(m => opt(m, m, () => { B.master = m; press($('#b-master'), m); })));
   press($('#b-master'), '');
@@ -2020,7 +2032,7 @@ function toStep(n, focus) {
   document.querySelectorAll('.stp__pane').forEach((p, i) => { p.hidden = i !== step; if (i === step && focus) replay(p); });
   [...$('#bk-steps').children].forEach((li, i) => { li.classList.toggle('on', i <= step); if (i === step) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current'); });
   $('#bk-back').hidden = step === 0; $('#bk-next').hidden = step === 2; $('#bk-send').hidden = step !== 2;
-  if (step === 1) pastSlots();
+  if (step === 1) { pastSlots(); F.date.dispatchEvent(new Event('scroll')); } // лента дней стала видна: стрелкам пора узнать её ширину
   if (step === 2) drawSum();
   if (focus) {
     if ($('#bk-card').getBoundingClientRect().top < $('#top-end').offsetHeight) $('#bk-card').scrollIntoView({ behavior: RM ? 'auto' : 'smooth' });
