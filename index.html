@@ -382,6 +382,13 @@ button{background:none;border:0;cursor:pointer;text-align:inherit}
 .vr.open .vr__body > div{opacity:1;transition:none}
 .vr.fly .vr__body > div,.vr.fly .vr__strip{overflow:visible}
 .vr.fly .vr__body{position:relative;z-index:2}
+/* сворачивание: обложки летят обратно, веер показывается, когда они легли на место */
+.vr.fold .vr__body{visibility:visible;transition:grid-template-rows .75s var(--ease)}
+.vr.fold .vr__body > div{opacity:1;transition:none}
+.vr.fold .vr__fan{opacity:0;transition:max-width .6s var(--ease),padding .6s var(--ease)}
+.vr__b,.vr__v::after{transition:opacity .35s}
+.vr.fold .vr__b,.vr.fold .vr__v::after{opacity:0}
+.vr.still *{transition:none!important}
 .rm .vr__body,.rm .vr__fan{transition:none}
 .vr__strip{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding-left:var(--pad);margin:0 calc(var(--pad) * -1);padding:clamp(20px, 2vw, 28px) var(--pad) 0;scrollbar-width:none;overscroll-behavior-x:contain}
 .vr__strip::-webkit-scrollbar{display:none}
@@ -402,15 +409,15 @@ button{background:none;border:0;cursor:pointer;text-align:inherit}
 @media (max-width:389px){.vr__btn{--w:38px;font-size:23px;padding-left:16px}.vr__fan{padding-right:18px}}
 @media (max-width:374px){.vr__btn{--w:38px;font-size:22px;padding-left:14px}.vr__fan{padding-right:12px}.vr__btn .ic{margin-left:8px}.vr__fan img:nth-child(n+4){display:none}.vr__fan img{transform:rotate(calc((var(--i) - 1) * var(--a)))}}
 .rv__bar{display:flex;justify-content:flex-end;margin-top:clamp(28px, 3.6vw, 52px);padding-bottom:16px;border-bottom:1px solid var(--line)}
-.rv__strip,.sl__strip{display:flex;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;overscroll-behavior-x:contain;cursor:grab}
-.rv__strip::-webkit-scrollbar,.sl__strip::-webkit-scrollbar{display:none}
-.rv__strip.drag,.sl__strip.drag{cursor:grabbing;scroll-snap-type:none;user-select:none}
+.rv__strip{display:flex;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;overscroll-behavior-x:contain;cursor:grab}
+.rv__strip::-webkit-scrollbar{display:none}
+.rv__strip.drag{cursor:grabbing;scroll-snap-type:none;user-select:none}
 .rv__item{flex:none;width:min(76vw, 340px);padding:24px 28px 8px 0;margin-right:28px;scroll-snap-align:start;display:grid;align-content:start;gap:12px}
 .rv__item + .rv__item{border-left:1px solid var(--line);padding-left:28px}
 .rv__tr,.rv__who{font-size:14px;color:var(--fg-2)}
 .rv__who b{display:block;font:400 23px/1.2 var(--serif);color:var(--fg)}
 .rv__all{margin-top:28px}
-@media (max-width:699px){.rv__bar .navbtns,.sl__head .navbtns{display:none}}
+@media (max-width:699px){.rv__bar .navbtns{display:none}}
 
 /* ══════════════ Сертификат ══════════════ */
 .gf{display:grid;gap:clamp(30px, 5vw, 88px)}
@@ -424,14 +431,36 @@ button{background:none;border:0;cursor:pointer;text-align:inherit}
 @media (min-width:700px) and (max-width:899px){.gf{grid-template-columns:minmax(0, 1fr) 320px;align-items:center}.gf__photo{order:2}}
 @media (min-width:900px){.gf{grid-template-columns:minmax(0, 1fr) minmax(0, 500px);align-items:center}.gf__photo{max-width:500px;order:2;justify-self:end}}
 
-/* ══════════════ Салон: лента ══════════════ */
-.sl__head{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;margin-bottom:clamp(24px, 3vw, 40px)}
+/* ══════════════ Салон: прогулка. На телефоне лента, на компьютере пять кадров во всю ширину, один раскрыт ══════════════ */
+.sl__head{margin-bottom:clamp(24px, 3vw, 40px)}
 .sl__head p{margin-top:12px}
-.sl__strip{gap:clamp(12px, 1.4vw, 20px);scroll-padding-left:var(--gut);padding:0 var(--gut)}
-.sl__strip:focus-visible{outline-offset:-3px}
-.sl__strip li{flex:none;width:min(70vw, 340px);scroll-snap-align:start}
-.sl__strip img{width:100%;height:auto;aspect-ratio:9/16;object-fit:cover}
-.sl__strip figcaption{margin-top:12px;font:400 24px/1.15 var(--serif)}
+.sl{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-left:var(--gut);padding:0 var(--gut);scrollbar-width:none;overscroll-behavior-x:contain}
+.sl::-webkit-scrollbar{display:none}
+.sl.drag{cursor:grabbing;scroll-snap-type:none;user-select:none}
+.sl:focus-visible{outline-offset:-3px}
+.sl__f{position:relative;flex:none;width:min(82vw, 420px);aspect-ratio:9/16;max-height:82vh;overflow:hidden;scroll-snap-align:start;background:var(--warm)}
+.sl__m,.sl__m > *{width:100%;height:100%}
+.sl__m > img{object-fit:cover}
+.sl__f::after{content:"";position:absolute;inset:55% 0 0;pointer-events:none;background:linear-gradient(rgb(21 17 15 / 0), rgb(21 17 15 / .55) 55%, rgb(21 17 15 / .88))}
+.sl__cap{position:absolute;z-index:1;left:20px;right:20px;bottom:20px;font:400 32px/1.05 var(--serif);pointer-events:none}
+.sl__go{display:none}
+@media (min-width:900px){
+  .sl{--gap:5px;--w:calc((100vw - var(--gap) * 4) * .4);--t:.8s cubic-bezier(.32, .72, 0, 1);container-type:inline-size;gap:var(--gap);padding:0;overflow:hidden;height:clamp(440px, 80vh, 1100px)}
+  .sl__f{flex:1 1 0;width:auto;min-width:0;height:100%;max-height:none;aspect-ratio:auto;contain:layout paint;transition:flex-grow var(--t)}
+  .sl__f.on{flex-grow:2.6667} /* 40% ширины, остальным по 15% */
+  /* фото всегда шириной с раскрытый кадр: рамка только открывает его, масштаб не меняется. --x: что видно в узкой полосе */
+  .sl__m{position:absolute;top:0;left:var(--x);width:calc(var(--w) + 1px);transform:translateX(calc(var(--x) * -1))}
+  @supports (width:1cqw){.sl__m{--w:calc((100cqw - var(--gap) * 4) * .4)}}
+  .sl__f::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:var(--night);opacity:.46;transition:opacity .75s var(--ease)}
+  .sl__f.on::before{opacity:0}
+  .sl__f::after,.sl__cap{opacity:0;transition:opacity .2s}
+  .sl__cap{z-index:2;left:clamp(22px, 2.2vw, 42px);right:auto;bottom:clamp(20px, 2vw, 38px);font-size:clamp(30px, 3.4vw, 64px);line-height:1;white-space:nowrap;transform:translateY(14px);transition:opacity .2s,transform 0s .2s}
+  .sl__f.on::after{opacity:1;transition:opacity .6s .15s}
+  .sl__f.on .sl__cap{opacity:1;transform:none;transition:opacity .5s .3s,transform .7s .3s var(--ease)}
+  .sl__go{display:block;position:absolute;inset:0;z-index:3;width:100%;height:100%}
+  .sl__go:focus-visible{outline:3px solid var(--gold);outline-offset:-6px}
+}
+.rm .sl__f,.rm .sl__f *,.rm .sl__f::before,.rm .sl__f::after{transition:none!important}
 
 /* ══════════════ Как добраться ══════════════ */
 .vi{display:grid;gap:clamp(32px, 5vw, 88px)}
@@ -727,8 +756,8 @@ html.lock{overflow:hidden}
   </section>
 
   <section class="sec" id="salon" aria-labelledby="sl-h2" style="padding-top:0">
-    <div class="wrap sl__head"><div><h2 class="h2" id="sl-h2"></h2><p class="muted" id="sl-lead"></p></div><div class="navbtns" id="sl-nav"></div></div>
-    <ul class="sl__strip" id="sl-strip" tabindex="0" aria-label="Фото салона, лента листается"></ul>
+    <div class="wrap sl__head"><h2 class="h2" id="sl-h2"></h2><p class="muted" id="sl-lead"></p></div>
+    <ul class="sl" id="sl-strip" aria-label="Прогулка по салону"></ul>
   </section>
 
   <section class="sec" id="visit" aria-labelledby="vi-h2">
@@ -1018,13 +1047,14 @@ const CONFIG = {
   },
 
   salon: {
-    title: 'Наш новый салон', lead: 'Листайте: так у нас внутри.',
+    title: 'Наш новый салон', lead: 'Пройдитесь, как у\u00a0нас внутри.',
+    /* порядок = путь гостьи. pos: точка кадра, x: какую часть фото видно в узкой полосе на компьютере */
     photos: [
-      { src: 'images/resepshen.webp', cap: 'Ресепшен', alt: 'Администратор за стойкой ресепшена' },
-      { src: 'images/lampa-uzor.webp', cap: 'Лампа и\u00a0узоры', alt: 'Мозаичная лампа и панно с узором' },
-      { src: 'images/umyvalniki.webp', cap: 'Умывальники', alt: 'Две раковины и зеркало с подсветкой' },
-      { src: 'images/koridor-halat.webp', cap: 'Коридор к\u00a0кабинетам', alt: 'Гостья в халате идёт по коридору' },
-      { src: 'images/razdevalka.webp', cap: 'Раздевалка', alt: 'Шкафчики и тапочки в раздевалке' }
+      { src: 'images/resepshen.webp', cap: 'Ресепшен', alt: 'Администратор за стойкой ресепшена', pos: '30% 56%', x: '30%' },
+      { src: 'images/razdevalka.webp', cap: 'Раздевалка', alt: 'Шкафчики и тапочки в раздевалке', pos: '80% 100%', x: '88%' },
+      { src: 'images/koridor-halat.webp', cap: 'Коридор к\u00a0кабинетам', alt: 'Гостья в халате идёт по коридору', pos: '30% 2%', x: '27%' },
+      { src: 'images/umyvalniki.webp', cap: 'Умывальники', alt: 'Две раковины и зеркало с подсветкой', pos: '45% 74%', x: '40%' },
+      { video: 'video/lampa', w: 720, h: 1280, cap: 'Лаунж', alt: 'Мозаичная лампа и панно с узором', pos: '50% 36%', x: '50%' }
     ]
   },
 
@@ -1529,19 +1559,34 @@ function renderVideos() {
   /* кнопка: обложки вылетают из веера на свои места */
   const box = $('#vr'), btn = $('#vr-btn'), body = $('#vr-body'), fan = $('#vr-fan'); let landed = 0;
   fan.append(...L.map((p, i) => pic({ src: p.src + '.webp', w: 720, h: 1280 }, null, { style: '--i:' + i }))); btn.append(icon('down'));
+  /* положение на экране: центр, ширина, наклон. Одинаково для веера и для обложек, даже посреди полёта */
+  const pose = e => { const r = e.getBoundingClientRect(), m = new DOMMatrix(getComputedStyle(e).transform); return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: e.offsetWidth * Math.hypot(m.a, m.b), a: Math.atan2(m.b, m.a) }; };
+  const shift = (p, b) => 'translate(' + (p.x - b.x) + 'px,' + (p.y - b.y) + 'px) rotate(' + p.a + 'rad) scale(' + p.w / b.w + ')';
   btn.addEventListener('click', () => {
-    const on = !box.classList.contains('open'), from = [...fan.children].map(e => e.getBoundingClientRect());
-    clearTimeout(landed); box.classList.remove('fly');
+    const on = !box.classList.contains('open'), cards = [...strip.children], fans = () => { const f = [...fan.children]; return f.map(e => pose(e.offsetWidth ? e : f[2])); }; // на узком телефоне в веере три обложки
+    const from = on && !box.classList.contains('fly') ? fans() : cards.map(pose); // нажали посреди полёта: продолжаем с того же места
+    clearTimeout(landed); cards.forEach(c => c.getAnimations().forEach(a => a.cancel())); box.classList.remove('fly', 'fold');
     if (on) strip.scrollLeft = 0;
-    box.classList.toggle('open', on); btn.setAttribute('aria-expanded', String(on)); body.inert = !on;
-    if (!on) return;
-    if (!RM) {
-      box.classList.add('fly'); landed = setTimeout(() => box.classList.remove('fly'), 1000);
-      [...strip.children].forEach((li, i) => {
-        const a = from[i].width ? from[i] : from[2], b = li.getBoundingClientRect(); // на узком телефоне в веере три обложки
-        li.animate([{ transformOrigin: '0 0', transform: 'translate(' + (a.left - b.left) + 'px,' + (a.top - b.top) + 'px) scale(' + a.width / b.width + ')' }, { transformOrigin: '0 0', transform: 'none' }], { duration: 750, delay: i * 45, easing: 'cubic-bezier(.16, 1, .3, 1)', fill: 'backwards' });
-      });
+    let to = null;
+    if (!on && !RM) { // примеряем закрытую кнопку, чтобы знать, куда лететь
+      box.classList.add('still'); btn.setAttribute('aria-expanded', 'false'); to = fans();
+      btn.setAttribute('aria-expanded', 'true'); void btn.offsetWidth; box.classList.remove('still');
     }
+    box.classList.toggle('open', on); btn.setAttribute('aria-expanded', String(on)); body.inert = !on;
+    if (!RM) {
+      box.classList.add('fly'); if (!on) box.classList.add('fold');
+      const home = cards.map(pose), n = cards.length;
+      cards.forEach((li, i) => {
+        const out = { transform: shift(from[i], home[i]) };
+        if (on) li.animate([out, { transform: 'none' }], { duration: 750, delay: i * 45, easing: 'cubic-bezier(.16, 1, .3, 1)', fill: 'backwards' });
+        else li.animate([out, { transform: shift(to[i], home[i]) }], { duration: 750, delay: (n - 1 - i) * 45, easing: 'cubic-bezier(.5, 0, .15, 1)', fill: 'both' });
+      });
+      landed = setTimeout(() => {
+        if (!on) { box.classList.add('still'); cards.forEach(c => c.getAnimations().forEach(a => a.cancel())); }
+        box.classList.remove('fly', 'fold'); void box.offsetWidth; box.classList.remove('still');
+      }, 1000);
+    }
+    if (!on) return;
     /* если ряд не помещается ниже кнопки, подвинуть страницу, но кнопку оставить на виду */
     const top = btn.getBoundingClientRect().top, need = body.getBoundingClientRect().top + strip.offsetHeight + (innerWidth < 1080 ? 92 : 24) - innerHeight;
     const by = Math.min(need, top - $('#top-end').offsetHeight - 20); if (by > 0) scrollBy({ top: by, behavior: RM ? 'auto' : 'smooth' });
@@ -1677,11 +1722,25 @@ function renderGift() {
   $('#gf-actions').append(waBtn(S.button, 'btn btn--main', S.waText));
 }
 
-/* ── салон: лента высоких кадров ── */
+/* ── салон: прогулка. На компьютере кадр раскрывают мышь, нажатие и фокус, на телефоне это лента ── */
 function renderSalon() {
   set('sl-h2', C.salon.title); set('sl-lead', C.salon.lead);
-  $('#sl-strip').append(...C.salon.photos.map(p => h('li', null, h('figure', null, pic(p, null, { draggable: 'false' }), h('figcaption', { text: p.cap })))));
-  ribbon($('#sl-strip'), $('#sl-nav'), 'фото салона');
+  const box = $('#sl-strip');
+  const open = i => frames.forEach((f, j) => { f.classList.toggle('on', i === j); f.lastChild.setAttribute('aria-expanded', String(i === j)); });
+  const frames = C.salon.photos.map((p, i) => h('li', { class: 'sl__f', style: '--x:' + p.x },
+    h('div', { class: 'sl__m' }, p.video ? clip({ ...p, src: p.video }, true).box : pic(p, null, { draggable: 'false' })),
+    h('p', { class: 'sl__cap', text: p.cap }),
+    h('button', { class: 'sl__go', type: 'button', 'aria-label': p.cap, onclick: () => open(i), onfocus: () => open(i) })));
+  box.append(...frames); open(0);
+  /* только настоящее движение мыши: когда кадры сами сдвинулись под курсором, ничего не переключаем */
+  let mx = -1, my = -1;
+  box.addEventListener('pointermove', e => {
+    if (e.pointerType === 'touch' || (e.clientX === mx && e.clientY === my)) return; mx = e.clientX; my = e.clientY;
+    const i = frames.indexOf(e.target.closest('.sl__f')); if (i >= 0 && !frames[i].classList.contains('on')) open(i);
+  });
+  ribbon(box, h('div'), 'салон'); // на узком окне ленту можно тянуть и мышкой
+  const wide = matchMedia('(min-width:900px)'), tab = () => { if (wide.matches) { box.removeAttribute('tabindex'); box.scrollLeft = 0; } else box.tabIndex = 0; };
+  wide.addEventListener('change', tab); tab();
 }
 
 /* ── как добраться ── */
