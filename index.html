@@ -205,6 +205,7 @@ button{background:none;border:0;cursor:pointer;text-align:inherit}
 .clip img,.clip video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .clip video{opacity:0;transition:opacity .6s ease;pointer-events:none}
 .clip video.ready{opacity:1}
+.clip video.cut{transition:none}
 
 /* ══════════════ О салоне ══════════════ */
 .about{display:grid;gap:36px}
@@ -868,8 +869,8 @@ const CONFIG = {
       { title: 'Массаж с ног до головы', text: 'И вакуумные банки на спину' },
       { title: 'Чай', text: 'Травяной, с восточными сладостями' }
     ],
-    big: { src: 'video/chay', w: 720, h: 1280, pos: '50% 48%', alt: 'Поднос с чайником, сухофруктами и орехами' },
-    small: { src: 'images/fito-bochka.webp', pos: '50% 65%', alt: 'Распаривание в фитобочке' },
+    big: { src: 'video/chay-raz', once: true, w: 720, h: 1280, pos: '50% 48%', alt: 'Поднос с чайником, сухофруктами и орехами' },
+    small: { src: 'images/gostya-fitobochka.webp', w: 720, h: 1280, pos: '50% 30%', alt: 'Гостья отдыхает в фитобочке' },
     button: 'Записаться на Жаным сол'
   },
 
@@ -1030,10 +1031,11 @@ function centerTab(box, btn) {
 /* ── ролики: постер снизу, видео проявляется, когда реально пошло.
       Играет только видимое и нужное, не больше двух сразу ── */
 const CLIPS = new Set();
-const clipIO = new IntersectionObserver(es => { es.forEach(e => { e.target._clip.ratio = e.isIntersecting ? e.intersectionRatio || .01 : 0; }); syncClips(); }, { threshold: [0, .25, .6] });
+const clipIO = new IntersectionObserver(es => { es.forEach(e => { e.target._clip.ratio = e.isIntersecting ? e.intersectionRatio || .01 : 0; }); syncClips(); }, { threshold: [0, .25, .45, .6] });
 function syncClips() {
-  const on = document.hidden ? [] : [...CLIPS].filter(c => c.want && c.ratio > 0).sort((a, b) => b.ratio - a.ratio).slice(0, 2);
+  const on = document.hidden ? [] : [...CLIPS].filter(c => c.want && c.ratio > 0 && !c.done && (!c.once || c.video.currentTime > 0 || c.ratio >= .45)).sort((a, b) => b.ratio - a.ratio).slice(0, 2);
   CLIPS.forEach(c => {
+    if (c.once && c.ratio > 0 && !c.video.src) { c.video.preload = 'auto'; c.video.src = c.src; } // грузится заранее, играет, когда блок виден почти наполовину
     if (on.includes(c)) {
       if (!c.video.src) c.video.src = c.src;
       if (c.video.paused) { const p = c.video.play(); if (p) p.catch(() => {}); }
@@ -1044,10 +1046,12 @@ document.addEventListener('visibilitychange', syncClips);
 /* ролики уже зациклены: скрипт их только запускает на экране и ставит на паузу за ним */
 function clip(p, want) {
   const box = h('div', { class: 'clip' }, h('img', { src: p.src + '.webp', alt: p.alt, width: p.w, height: p.h, loading: 'lazy', decoding: 'async', style: 'object-position:' + p.pos }));
-  const c = { box, ratio: 0, want, src: p.src + '.mp4', video: null };
+  const c = { box, ratio: 0, want, once: !!p.once, done: false, src: p.src + '.mp4', video: null };
   if (STILL) return c;
-  const v = c.video = h('video', { autoplay: true, muted: true, loop: true, playsinline: true, preload: 'none', tabindex: '-1', 'aria-hidden': 'true', disablepictureinpicture: true, style: 'object-position:' + p.pos });
+  const v = c.video = h('video', { autoplay: !p.once, muted: true, loop: !p.once, playsinline: true, preload: 'none', tabindex: '-1', 'aria-hidden': 'true', disablepictureinpicture: true, style: 'object-position:' + p.pos });
   v.muted = true;
+  // once: один раз вперёд и остаётся на последнем кадре. Постер равен первому кадру, поэтому видео встаёт без проявления
+  if (p.once) { v.addEventListener('ended', () => { c.done = true; syncClips(); }); if (v.requestVideoFrameCallback) { v.classList.add('cut'); v.requestVideoFrameCallback(() => v.classList.add('ready')); } }
   v.addEventListener('timeupdate', function ready() { if (v.currentTime > 0) { v.classList.add('ready'); v.removeEventListener('timeupdate', ready); } });
   box.append(v); box._clip = c; CLIPS.add(c); clipIO.observe(box);
   return c;
