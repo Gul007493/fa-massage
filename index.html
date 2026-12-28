@@ -337,12 +337,12 @@ button{background:none;border:0;cursor:pointer;text-align:inherit}
 .mn__small{position:relative;aspect-ratio:300/440;width:100%;max-width:320px;justify-self:end}
 .mn__arch{position:absolute;inset:6.4% 9.300% 0;overflow:hidden;border-radius:999px 999px 0 0;-webkit-mask:linear-gradient(#000 70%, #0000 99%);mask:linear-gradient(#000 70%, #0000 99%)}
 .mn__arch img{width:100%;height:100%;object-fit:cover;transform:scale(1.14);transition:transform 2.8s var(--ease)}
-.mn__vine{position:absolute;inset:0;width:100%;height:100%;overflow:visible;fill:none;stroke:var(--gold);stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
-.mn__stem{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 2.6s cubic-bezier(.45,.05,.35,1)}
-.mn__leaf{transform:scale(0);opacity:0;transition:transform .7s var(--ease) var(--d),opacity .3s var(--d)}
-.mn__small.grown img,.mn__small.grown .mn__leaf{transform:none}.mn__small.grown .mn__leaf{opacity:1}.mn__small.grown .mn__stem{stroke-dashoffset:0}
-.rm .mn__small *{transition:none}
-@media (max-width:700px){.mn__vine{stroke-width:1.9}}
+.vine{position:absolute;inset:0;width:100%;height:100%;overflow:visible;fill:none;stroke:var(--gold);stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.vine__stem{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset var(--t) cubic-bezier(.45,.05,.35,1)}
+.vine__leaf{transform:scale(0);opacity:0;transition:transform .7s var(--ease) var(--d),opacity .3s var(--d)}
+.grown .vine__stem{stroke-dashoffset:0}.grown .vine__leaf{transform:none;opacity:1}.mn__small.grown img{transform:none}
+.rm .vine *,.rm .mn__small *{transition:none}
+@media (max-width:700px){.mn .vine{stroke-width:1.9}}
 .mn__copy{grid-column:1/-1}
 .mn__copy .h2{font-size:clamp(56px, 5.6vw, 104px)}
 .mn__copy .lead{margin-top:16px}
@@ -368,12 +368,14 @@ button{background:none;border:0;cursor:pointer;text-align:inherit}
 .wk__row{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding-left:var(--pad);margin:0 calc(var(--pad) * -1);padding:4px var(--pad);scrollbar-width:none;align-items:flex-start}
 .wk__row::-webkit-scrollbar{display:none}
 .wk__row li{flex:none;width:min(64vw, 270px);scroll-snap-align:start}
-.wk__row li:nth-child(even){margin-top:34px}
-.wk__ph{display:block;width:100%;overflow:hidden;cursor:zoom-in;aspect-ratio:var(--ar)}
+.wk__row li:nth-child(even){margin-top:64px}
+.wk__row{position:relative}.wk__vine{position:absolute;left:0;top:0;width:0!important;height:0;margin:0!important}
+.wk__ph{position:relative;z-index:1;border-radius:999px 999px 0 0;display:block;width:100%;overflow:hidden;cursor:zoom-in;aspect-ratio:var(--ar)}
 .wk__ph img{width:100%;height:100%;object-fit:cover;transition:transform 1.2s var(--ease)}
 @media (hover:hover){.wk__ph:hover img{transform:scale(1.03)}}
-.wk__cap{display:block;margin-top:10px;font:400 21px/1.15 var(--serif)}
-@media (min-width:1000px){.wk__row{overflow:visible;margin:0;padding:0;gap:20px}.wk__row li{flex:var(--g) 1 0;width:auto;min-width:0;max-width:300px}.wk__row li:nth-child(even){margin-top:64px}}
+.wk__row li:nth-child(even) .wk__ph{border-radius:50%}
+.wk__cap{display:block;margin-top:12px;text-align:center;font:400 21px/1.15 var(--serif)}
+@media (min-width:1000px){.wk__row{overflow:visible;margin:0;padding:0;gap:20px}.wk__row li{flex:var(--g) 1 0;width:auto;min-width:0;max-width:300px}.wk__row li:nth-child(even){margin-top:88px}}
 
 /* ══════════════ Отзывы ══════════════ */
 .rv__top{display:grid;gap:clamp(30px, 5vw, 88px)}
@@ -443,15 +445,19 @@ button{background:none;border:0;cursor:pointer;text-align:inherit}
 
 /* ══════════════ Сертификат ══════════════ */
 .gf{display:grid;gap:clamp(30px, 5vw, 88px)}
-.gf__photo{width:100%;max-width:340px;aspect-ratio:1024/1360;overflow:hidden}
-.gf__photo img{width:100%;height:100%;object-fit:cover}
+.gf__photo{position:relative;width:calc(100% - 28px);max-width:330px;margin:14px auto;aspect-ratio:1000/1328;rotate:-2.5deg}
+.gf__card{height:100%;overflow:hidden;clip-path:url(#card)}
+.gf__card img{width:100%;height:100%;object-fit:cover}
+.gf .vine{stroke-width:3}
+
 .gf .lead{margin-top:16px}
 .gf__list{margin-top:26px;border-top:1px solid var(--line)}
 .gf__item{padding:20px 0;border-bottom:1px solid var(--line);display:grid;gap:8px}
 .gf__item p{color:var(--fg-2);max-width:46ch}
 .gf__actions{margin-top:26px}
-@media (min-width:700px) and (max-width:899px){.gf{grid-template-columns:minmax(0, 1fr) 320px;align-items:center}.gf__photo{order:2}}
-@media (min-width:900px){.gf{grid-template-columns:minmax(0, 1fr) minmax(0, 500px);align-items:center}.gf__photo{max-width:500px;order:2;justify-self:end}}
+@media (min-width:700px) and (max-width:899px){.gf{grid-template-columns:minmax(0, 1fr) 320px;align-items:center}.gf__photo{order:2;max-width:280px}}
+@media (min-width:900px){.gf{grid-template-columns:minmax(0, 1fr) minmax(0, 500px);align-items:center}.gf__photo{max-width:430px;order:2;margin:0 34px 0 auto}}
+@media (max-width:1199px){.xmas .gf__photo{margin-top:44px}}
 
 /* ══════════════ Салон: прогулка. На телефоне лента, на компьютере пять кадров во всю ширину, один раскрыт ══════════════ */
 .sl__head{margin-bottom:clamp(24px, 3vw, 40px)}
@@ -491,8 +497,9 @@ button{background:none;border:0;cursor:pointer;text-align:inherit}
 .vi__grid dt{font-size:14px;color:var(--fg-2);margin-bottom:4px}
 .vi__grid .link{display:inline-block;padding:9px 0}
 .vi__actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:30px}
-.vi__photo{overflow:hidden;width:100%;max-width:360px;aspect-ratio:4/5}
-.vi__photo img{width:100%;height:100%;object-fit:cover}
+.vi__photo{position:relative;width:100%;max-width:360px;margin:0 auto;aspect-ratio:1}
+.vi__disc{position:absolute;inset:8.5%;overflow:hidden;border-radius:50%}
+.vi__disc img{width:100%;height:100%;object-fit:cover}
 @media (min-width:700px) and (max-width:999px){.vi{grid-template-columns:minmax(0, 1fr) 300px;align-items:start}}
 @media (min-width:1000px){.vi__grid{grid-template-columns:repeat(2, 1fr)}.vi__photo{max-width:480px}}
 @media (min-width:1000px){.vi{grid-template-columns:minmax(0, 1fr) minmax(0, 480px);align-items:center}}
@@ -629,6 +636,7 @@ html.lock{overflow:hidden}
 
 <!-- логотип и узор «ветка»: нарисованы один раз, дальше только ссылки -->
 <svg class="orn-defs" aria-hidden="true" focusable="false"><defs>
+  <clipPath id="card" clipPathUnits="objectBoundingBox"><path d="M.1 0H.9A.1 .0753 0 0 0 1 .0753V.9247A.1 .0753 0 0 0 .9 1H.1A.1 .0753 0 0 0 0 .9247V.0753A.1 .0753 0 0 0 .1 0Z"/></clipPath>
   <symbol id="logo-fa" viewBox="0 0 202 222"><path fill="currentColor" fill-rule="evenodd" d="M4 10H82V40H79C77.500 24 70 14.500 54 14.500H35V57H49C60 57 66 52 67.500 43H70.500V76H67.500C66 66.500 60 61.500 49 61.500H35V96C35 103 39 106.500 50 107V110H5V107C15 106.500 19 103 19 96V24C19 17 15 13.500 4 13ZM115 1H120L85.500 137H80.500ZM149 8H155L187 98C189 104 192 106.500 198 107V110H161V107C169 106.500 171 104 169 98L162 78H134L128 96C126 103 128 106.500 137 107V110H109V107C116 106.500 119 103 122 95ZM147.500 37L135.500 73.500H160.300Z"/><path fill="currentColor" d="M68.5 176.4C79.1 178.1 94.4 166.9 99.1 154.1C83.9 155.8 70.2 165.8 68.5 176.4ZM87.1 179.5C95.5 178.4 104.6 166.6 105.4 155.9C94.3 160.5 86 171.1 87.1 179.5ZM103 179.6C113.9 178.4 126.1 163.2 127.3 149.2C112.7 155 101.8 168.7 103 179.6ZM124.6 175.5C134.7 173.3 144.6 158 144.4 144.9C131.4 151.7 122.4 165.4 124.6 175.5ZM143.8 168.6C153.6 165.5 161.8 149.3 160.3 136.2C148 144.3 140.6 158.9 143.8 168.6ZM158.5 162.8C169.4 163.7 184.1 151.1 187.9 137.7C172.6 140.6 159.4 151.9 158.5 162.8ZM67.6 191.3C68 203.2 82.7 213.3 97 211.4C91.7 197 78.5 188 67.6 191.3ZM94 185.2C96.3 198.1 113.7 206.8 128.8 202.6C121 187.8 105.3 180 94 185.2ZM122.5 180.8C126.6 192.2 143.8 197.4 157 191.2C147.5 178.9 132 174.3 122.5 180.8ZM145 172.4C151.3 181.1 167.4 181.3 177.1 172.7C165.9 164.6 151.5 164.4 145 172.4Z"/><path fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" d="M14.5 147.2C34 148.8 41.5 172.8 67 177.2C85 180.6 106 180.4 127 176.2C142 172.2 151 167.4 161.5 160.8"/><path fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" d="M34 218.8C49 205.8 59.5 191.2 67.6 177.3M53.5 198.4C64 189.8 76 185.4 88 182.4"/></symbol>
   <pattern id="orn" width="120" height="24" patternUnits="userSpaceOnUse">
     <path d="M0 14C20 9 40 9 60 14S100 19 120 14"/>
@@ -927,7 +935,7 @@ const CONFIG = {
     gisReviews: 'https://2gis.kz/karaganda/firm/70000001080041639/tab/reviews',
     instagram: 'https://www.instagram.com/fa__massage/', instagramName: '@fa__massage',
     apnt: 'https://apnt.app/fa__massage_menedzher',
-    photo: { src: 'images/vyveska-fasad.webp', pos: '50% 48%', alt: 'Оливковая вывеска F/A над входом в салон' }
+    photo: { src: 'images/vyveska-fasad.webp', pos: '50% 49%', alt: 'Оливковая вывеска F/A над входом в салон' }
   },
   waText: 'Здравствуйте! Хочу записаться в F/A spa & massage.',
   doctorNote: 'Перед записью посоветуйтесь со своим врачом',
@@ -1544,28 +1552,66 @@ function renderPrices() {
   select(0);
 }
 
-/* ── ветка вокруг арки: стебель идёт снизу слева через верх и свисает справа, листья раскрываются следом за ним ── */
-function vine(box) {
-  const el = (n, a) => { const e = document.createElementNS(SVGNS, n); for (const k in a) e.setAttribute(k, a[k]); return e; };
-  const svg = el('svg', { class: 'mn__vine', viewBox: '0 0 300 440', 'aria-hidden': 'true' });
-  const R = 134, cx = 150, cy = 152, up = 250, arc = Math.PI * R, down = 150, L = up + arc + down;
-  const at = d => { // точка на арке, направление и лёгкая волна
-    const w = Math.sin(d / 21) * 4.5;
-    if (d < up) return [cx - R + w, cy + up - d];
-    if (d < up + arc) { const a = Math.PI + (d - up) / R; return [cx + (R - w) * Math.cos(a), cy + (R - w) * Math.sin(a)]; }
-    return [cx + R - w, cy + d - up - arc];
-  };
-  const pts = []; for (let d = 0; d <= L; d += 5) pts.push(at(d).map(v => v.toFixed(1)).join(' '));
-  svg.append(el('path', { class: 'mn__stem', pathLength: 1, d: 'M' + pts.join('L') }));
-  for (let d = 16, i = 0; d < L - 4; d += 15.5, i++) {
-    const [x, y] = at(d), [x2, y2] = at(d + 3), dir = Math.atan2(y2 - y, x2 - x) * 180 / Math.PI, k = 1.02 + .22 * Math.sin(i * 2.3) - .35 * Math.max(0, d / L - .8) * 5 * .6;
-    const g = el('g', { transform: 'translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ') rotate(' + (dir + (i % 2 ? 14 : -14)).toFixed(1) + ') scale(' + k.toFixed(2) + ' ' + (i % 2 ? -k : k).toFixed(2) + ')' });
-    const leaf = el('path', { class: 'mn__leaf', d: 'M0 0C2 -7 9 -11 18 -9C15 -2.500 8 1.500 0 0M0 0C5 -3 9 -5 13 -6.500' }); leaf.style.setProperty('--d', (d / L * 2.1 + .1).toFixed(2) + 's');
+/* ── ветка из орнамента: стебель рисуется по линии at(d), листья раскрываются следом ── */
+const svgEl = (n, a) => { const e = document.createElementNS(SVGNS, n); for (const k in a) e.setAttribute(k, a[k]); return e; };
+const vineSvg = (w, hh) => svgEl('svg', { class: 'vine', viewBox: '0 0 ' + w + ' ' + hh, 'aria-hidden': 'true' });
+function branch(svg, at, L, { size = 1, sec = 2.6 } = {}) {
+  const pts = [], step = 15.5 * size;
+  for (let d = 0; d <= L; d += 5 * size) pts.push(at(d).map(v => v.toFixed(1)).join(' '));
+  const stem = svgEl('path', { class: 'vine__stem', pathLength: 1, d: 'M' + pts.join('L') }); stem.style.setProperty('--t', sec + 's'); svg.append(stem);
+  for (let d = 16 * size, i = 0; d < L - 4 * size; d += step, i++) {
+    const [x, y] = at(d), [x2, y2] = at(d + 3 * size), dir = Math.atan2(y2 - y, x2 - x) * 180 / Math.PI, k = size * (1.02 + .22 * Math.sin(i * 2.3) - 1.05 * Math.max(0, d / L - .8));
+    const g = svgEl('g', { transform: 'translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ') rotate(' + (dir + (i % 2 ? 14 : -14)).toFixed(1) + ') scale(' + k.toFixed(2) + ' ' + (i % 2 ? -k : k).toFixed(2) + ')' });
+    const leaf = svgEl('path', { class: 'vine__leaf', 'stroke-width': (1.2 / Math.max(.6, k / size)).toFixed(2), d: 'M0 0C2 -7 9 -11 18 -9C15 -2.500 8 1.500 0 0M0 0C5 -3 9 -5 13 -6.500' }); leaf.style.setProperty('--d', (d / L * sec * .8 + .1).toFixed(2) + 's');
     g.append(leaf); svg.append(g);
   }
-  box.append(svg);
+}
+/* ветка прорастает один раз, когда блок показался */
+function grow(box, part = .4) {
   if (RM) return box.classList.add('grown');
-  const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { box.classList.add('grown'); io.disconnect(); } }, { threshold: .4 }); io.observe(box);
+  const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { box.classList.add('grown'); io.disconnect(); } }, { threshold: part }); io.observe(box);
+}
+/* Жаным сол: снизу слева через верх арки и вниз справа */
+function vineArch(box) {
+  const svg = vineSvg(300, 440), R = 134, cx = 150, cy = 152, up = 250, arc = Math.PI * R;
+  branch(svg, d => { const w = Math.sin(d / 21) * 4.5;
+    if (d < up) return [cx - R + w, cy + up - d];
+    if (d < up + arc) { const a = Math.PI + (d - up) / R; return [cx + (R - w) * Math.cos(a), cy + (R - w) * Math.sin(a)]; }
+    return [cx + R - w, cy + d - up - arc]; }, up + arc + 150);
+  box.append(svg); grow(box);
+}
+/* вывеска: венок из двух веток, как на самой вывеске */
+function vineWreath(box) {
+  const svg = vineSvg(400, 400), R = 178;
+  for (const k of [1, -1]) branch(svg, d => { const a = Math.PI / 2 + k * (d / R - .1), r = R + Math.sin(d / 23) * 4; return [200 + r * Math.cos(a), 200 + r * Math.sin(a)]; }, R * 2.86, { size: 1.12 });
+  box.append(svg); grow(box);
+}
+/* сертификат: золотая рамка с вырезанными углами и по ветке на двух углах */
+function vineCard(box) {
+  const svg = vineSvg(1000, 1328), W = 1000, H = 1328, o = 34, r = 66, q = Math.sqrt(r * r - o * o), a = ' A' + r + ' ' + r + ' 0 0 0 ', p = (x, y) => x.toFixed(1) + ' ' + y.toFixed(1);
+  const line = svgEl('path', { class: 'vine__stem', pathLength: 1, d: 'M' + p(q, -o) + 'L' + p(W - q, -o) + a + p(W + o, q) + 'L' + p(W + o, H - q) + a + p(W - q, H + o) + 'L' + p(q, H + o) + a + p(-o, H - q) + 'L' + p(-o, q) + a + p(q, -o) }); line.style.setProperty('--t', '2.2s'); svg.append(line);
+  const R = 100, x0 = 540, run = W + o - R - x0, arc = Math.PI / 2 * R, L = run + arc + 420;
+  for (const flip of [0, 1]) { const g = svgEl('g', flip ? { transform: 'rotate(180 500 664)' } : {}); svg.append(g);
+    branch(g, d => { const w = Math.sin(d / 52) * 11;
+      if (d < run) return [x0 + d, -o + w];
+      if (d < run + arc) { const f = -Math.PI / 2 + (d - run) / R; return [W + o - R + (R - w) * Math.cos(f), -o + R + (R - w) * Math.sin(f)]; }
+      return [W + o - w, -o + R + d - run - arc]; }, L, { size: 2.5 }); }
+  box.append(svg); grow(box);
+}
+/* «Как это проходит»: одна ветка идёт за арками и переброшена через овалы */
+function vineRow(ul) {
+  const li = h('li', { class: 'wk__vine', 'aria-hidden': 'true', role: 'presentation' }); ul.append(li); let was = 0;
+  const draw = () => {
+    const ph = [...ul.querySelectorAll('.wk__ph')], last = ph[ph.length - 1]; if (!last || !last.offsetWidth) return;
+    const W = last.parentNode.offsetLeft + last.offsetWidth, H = ul.offsetHeight; if (W === was) return; was = W;
+    const P = ph.map((b, i) => { const x = b.parentNode.offsetLeft + b.offsetWidth / 2, y = b.parentNode.offsetTop; return i % 2 ? [x, y - 20] : [x, y + b.offsetWidth * .46]; });
+    let d = 'M' + P[0]; for (let i = 1; i < P.length; i++) { const m = (P[i][0] - P[i - 1][0]) / 2; d += 'C' + [P[i - 1][0] + m, P[i - 1][1], P[i][0] - m, P[i][1], ...P[i]]; }
+    const svg = vineSvg(W, H), guide = svgEl('path', { d }), L = guide.getTotalLength();
+    svg.style.width = W + 'px'; svg.style.height = H + 'px';
+    branch(svg, s => { const a = guide.getPointAtLength(s), b = guide.getPointAtLength(s + 1), n = Math.hypot(b.x - a.x, b.y - a.y) || 1, w = Math.sin(s / 21) * 4; return [a.x - (b.y - a.y) / n * w, a.y + (b.x - a.x) / n * w]; }, L - 2, { sec: 3.4 });
+    li.replaceChildren(svg);
+  };
+  draw(); addEventListener('resize', draw); grow(ul, .3);
 }
 
 /* ── главная программа ── */
@@ -1574,7 +1620,7 @@ function renderMain() {
   $('#mn-h2').replaceChildren(h('span', { lang: 'kk', text: N.title })); set('mn-lead', N.lead);
   $('#mn-price').replaceChildren(o.label.replace(' ч', '\u00a0часа') + ', ' + rub(o.price), ...(o.old ? [oldPrice(o), h('small', { text: saleNote(o) })] : []));
   $('#mn-big').append(clip(N.big, true).box);
-  $('#mn-small').append(h('div', { class: 'mn__arch' }, pic(N.small, '(max-width: 999px) 38vw, 310px'))); vine($('#mn-small'));
+  $('#mn-small').append(h('div', { class: 'mn__arch' }, pic(N.small, '(max-width: 999px) 38vw, 310px'))); vineArch($('#mn-small'));
   $('#mn-list').append(...N.items.map(x => h('li', null, h('b', { text: x.title }), h('span', { text: x.text }))));
   mixed($('#mn-book'), N.button).addEventListener('click', e => { e.preventDefault(); prefill({ event: '', item: N.item, mode: 'one' }); });
 }
@@ -1585,7 +1631,7 @@ function renderWorks() {
   set('wk-h2', C.worksTitle); set('wk-lead', C.worksLead);
   $('#wk-row').append(...C.works.map(p => { const idx = LB.push(p) - 1;
     return h('li', { style: '--ar:' + p.ar + ';--g:' + p.g }, h('button', { class: 'wk__ph', type: 'button', 'aria-label': 'Открыть фото: ' + p.alt, onclick: e => openLbx(idx, e.currentTarget) }, pic(p, '(max-width: 999px) 270px, 300px')), h('span', { class: 'wk__cap', text: p.cap })); }));
-  setupLightbox();
+  vineRow($('#wk-row')); setupLightbox();
 }
 let openLbx = () => {};
 function setupLightbox() {
@@ -1794,7 +1840,7 @@ function renderNewYear() {
 function renderGift() {
   const S = C.gift;
   set('gf-h2', S.title); set('gf-lead', XMAS ? C.newYear.gift : S.lead);
-  $('#gf-photo').append(pic(S.photo));
+  $('#gf-photo').append(h('div', { class: 'gf__card' }, pic(S.photo))); vineCard($('#gf-photo'));
   $('#gf-list').append(...S.items.map(c => h('li', { class: 'gf__item' }, h('h3', { class: 'h3', text: c.title }), mixed(h('p'), c.text))));
   $('#gf-actions').append(waBtn(S.button, 'btn btn--main', S.waText));
 }
@@ -1828,7 +1874,7 @@ function renderVisit() {
   const tel = (n, t) => h('a', { class: 'link', href: 'tel:' + n, text: t });
   $('#vi-grid').append(row('Где это', K.addressNote), row('Вход', K.entrance), row('Часы', K.hours), row('Телефоны', tel(K.phone, K.phoneDisplay), ...K.phones.map(p => tel(...p))));
   $('#vi-actions').append(h('a', { class: 'btn btn--main', href: K.gis, ...ext }, icon('pin'), 'Маршрут в 2ГИС'), waBtn('WhatsApp'), h('a', { class: 'btn btn--line', href: K.instagram, ...ext }, icon('insta'), 'Instagram'));
-  $('#vi-photo').append(pic(K.photo));
+  $('#vi-photo').append(h('div', { class: 'vi__disc' }, pic(K.photo))); vineWreath($('#vi-photo'));
 }
 
 /* ── запись ── */
